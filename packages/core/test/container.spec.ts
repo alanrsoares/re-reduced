@@ -100,6 +100,22 @@ describe("@re-reduced/core — container", () => {
     expect(doubled.renders).toBe(1);
   });
 
+  it("select with equals keeps the reference and skips equal notifies", () => {
+    const { store } = makeApp();
+    const sig = store.select(
+      (s) => ({ big: s.count.value >= 2 }),
+      (a, b) => a.big === b.big,
+    );
+    const view = mountSelector(sig);
+    const first = sig.peek();
+    store.actions.inc(); // big stays false → equal, no notify
+    expect(view.renders).toBe(0);
+    expect(sig.peek()).toBe(first);
+    store.actions.inc(); // big: false → true
+    expect(view.renders).toBe(1);
+    expect(sig.peek()).toEqual({ big: true });
+  });
+
   it("onChange emits storage intent only on change", () => {
     const { store, backend } = makeApp();
     store.actions.filterChanged("done");
