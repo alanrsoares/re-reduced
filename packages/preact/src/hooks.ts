@@ -43,11 +43,20 @@ export function useContainer<
 export function useSelect<S, R, D extends Record<string, () => unknown>, T>(
   store: Store<S, R, D>,
   selector: (state: StateSignals<S>, derived: DerivedSignals<D>) => T,
+  equals?: (a: T, b: T) => boolean,
 ): T {
   const selectorRef = useRef(selector);
   selectorRef.current = selector;
+  const equalsRef = useRef(equals);
+  equalsRef.current = equals;
+  // With `equals`, the computed keeps its previous reference while the new
+  // value is equal, so it does not notify and the component does not re-render.
   const sig = useMemo(
-    () => store.select((s, d) => selectorRef.current(s, d)),
+    () =>
+      store.select(
+        (s, d) => selectorRef.current(s, d),
+        (a, b) => equalsRef.current?.(a, b) ?? false,
+      ),
     [store],
   );
   return sig.value;
