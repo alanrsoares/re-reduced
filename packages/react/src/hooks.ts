@@ -10,11 +10,17 @@ import {
 } from "@re-reduced/core";
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
+
+// React 18 warns on useLayoutEffect during SSR; nothing to publish there anyway.
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export interface UseContainerOptions<S, R, I extends { kind: string }> {
   interpreters?: Interpreters<I, Actions<R>>;
@@ -129,11 +135,17 @@ interface ValueSource {
 export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
   store: Store<S, R, D>,
 ): S & DerivedValues<D> {
-  const accessed = useRef<Set<string>>(new Set());
-  // Only reads made during this render subscribe. A key read once in an event
-  // handler stays tracked until the next render, then drops out.
-  accessed.current.clear();
+  // Each render records its reads (key → value seen) in a fresh map; only a
+  // committed render publishes it as `tracked`. A render that suspends or is
+  // discarded never touches the live subscription. After commit, `reads` and
+  // `tracked` are the same map, so a handler read stays tracked until the next
+  // render, then drops out.
+  const rendered = new Map<string, unknown>();
+  const reads = useRef(rendered);
+  reads.current = rendered;
+  const tracked = useRef(rendered);
   const snap = useRef<Record<string, unknown>>({});
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
 
   const sources = useMemo(
     () =>
@@ -145,7 +157,7 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
     () => (onChange: () => void) => {
       const unsubs = Object.keys(sources).map((k) =>
         sources[k].subscribe(() => {
-          if (accessed.current.has(k)) onChange(); // gate: only accessed keys wake us
+          if (tracked.current.has(k)) onChange(); // gate: only tracked keys wake us
         }),
       );
       return () => {
@@ -161,7 +173,7 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
   const getSnapshot = useMemo(
     () => () => {
       let changed = false;
-      for (const k of accessed.current) {
+      for (const k of tracked.current.keys()) {
         const v = sources[k].peek();
         if (!Object.is(v, snap.current[k])) {
           snap.current[k] = v;
@@ -176,6 +188,18 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
 
   useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
+  // Publish this render's reads on commit. Seed the snapshot with the values it
+  // rendered; if a newly read key moved between render and commit, re-render.
+  useIsomorphicLayoutEffect(() => {
+    tracked.current = rendered;
+    let stale = false;
+    for (const [k, v] of rendered) {
+      snap.current[k] = v;
+      if (!Object.is(sources[k].peek(), v)) stale = true;
+    }
+    if (stale) rerender();
+  });
+
   return useMemo(
     () =>
       new Proxy({} as S & DerivedValues<D>, {
@@ -183,8 +207,9 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
           if (typeof key !== "string") return undefined;
           const sig = sources[key];
           if (!sig) return undefined;
-          accessed.current.add(key); // tracked from now on
-          return sig.peek();
+          const value = sig.peek();
+          reads.current.set(key, value);
+          return value;
         },
       }),
     [sources],
