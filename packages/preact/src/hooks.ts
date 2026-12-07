@@ -49,18 +49,16 @@ export function useSelect<S, R, D extends Record<string, () => unknown>, T>(
   selectorRef.current = selector;
   const equalsRef = useRef(equals);
   equalsRef.current = equals;
-  const sig = useMemo(() => {
-    // With `equals`, keep the previous reference while the new value is equal,
-    // so the computed does not notify and the component does not re-render.
-    let last: { value: T } | undefined;
-    return store.select((s, d) => {
-      const next = selectorRef.current(s, d);
-      const eq = equalsRef.current;
-      if (eq && last && eq(last.value, next)) return last.value;
-      last = { value: next };
-      return next;
-    });
-  }, [store]);
+  // With `equals`, the computed keeps its previous reference while the new
+  // value is equal, so it does not notify and the component does not re-render.
+  const sig = useMemo(
+    () =>
+      store.select(
+        (s, d) => selectorRef.current(s, d),
+        (a, b) => equalsRef.current?.(a, b) ?? false,
+      ),
+    [store],
+  );
   return sig.value;
 }
 
