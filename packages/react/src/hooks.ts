@@ -81,20 +81,16 @@ export function useSelect<S, R, D extends Record<string, () => unknown>, T>(
   // Stable subscribe/getSnapshot per store — uSES requires stable identities,
   // else it re-subscribes every render (and preact's immediate-invoke on
   // subscribe would register as a spurious store change → extra renders).
+  // With `equals`, the computed keeps its previous reference while the new
+  // value is equal, so it does not even notify the subscription.
   const { subscribe, getSnapshot } = useMemo(() => {
-    const sig = store.select((s, d) => selectorRef.current(s, d));
-    // With `equals`, keep the previous reference while the new value is equal,
-    // so a selector that returns an object does not re-render on every change.
-    let last: { value: T } | undefined;
+    const sig = store.select(
+      (s, d) => selectorRef.current(s, d),
+      (a, b) => equalsRef.current?.(a, b) ?? false,
+    );
     return {
       subscribe: (onChange: () => void) => sig.subscribe(onChange),
-      getSnapshot: () => {
-        const next = sig.peek();
-        const eq = equalsRef.current;
-        if (eq && last && eq(last.value, next)) return last.value;
-        last = { value: next };
-        return next;
-      },
+      getSnapshot: () => sig.peek(),
     };
   }, [store]);
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
@@ -172,15 +168,15 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
   // on untracked fields.
   const getSnapshot = useMemo(
     () => () => {
-      let changed = false;
+      let next: Record<string, unknown> | undefined;
       for (const k of tracked.current.keys()) {
         const v = sources[k].peek();
         if (!Object.is(v, snap.current[k])) {
-          snap.current[k] = v;
-          changed = true;
+          next ??= { ...snap.current };
+          next[k] = v;
         }
       }
-      if (changed) snap.current = { ...snap.current };
+      if (next) snap.current = next;
       return snap.current;
     },
     [sources],
@@ -194,7 +190,7 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
     tracked.current = rendered;
     let stale = false;
     for (const [k, v] of rendered) {
-      snap.current[k] = v;
+      snap.current[k] = v; // in place: a seed must not look like a change
       if (!Object.is(sources[k].peek(), v)) stale = true;
     }
     if (stale) rerender();
