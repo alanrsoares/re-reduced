@@ -1,5 +1,13 @@
 # @re-reduced/preact
 
+## 0.2.5
+
+### Patch Changes
+
+- 3f63b6f: `useSelect` accepts an optional `equals` argument, like the React package. Pass `shallow` to keep the previous reference when a selector returns an equal object.
+- Updated dependencies [3f63b6f]
+  - @re-reduced/core@0.4.1
+
 ## 0.2.4
 
 ### Patch Changes
