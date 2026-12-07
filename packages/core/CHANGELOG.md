@@ -1,5 +1,11 @@
 # @re-reduced/core
 
+## 0.4.1
+
+### Patch Changes
+
+- 3f63b6f: `store.select` accepts an optional `equals` argument. While the next value is equal, the signal keeps its previous reference and does not notify. React's `useSelect` now uses it, so an equal object no longer wakes the component at all.
+
 ## 0.4.0
 
 ### Minor Changes

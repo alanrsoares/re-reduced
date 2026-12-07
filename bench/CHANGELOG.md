@@ -1,5 +1,14 @@
 # @re-reduced/bench
 
+## 0.0.6
+
+### Patch Changes
+
+- Updated dependencies [3f63b6f]
+- Updated dependencies [3f63b6f]
+  - @re-reduced/core@0.4.1
+  - @re-reduced/react@0.4.1
+
 ## 0.0.5
 
 ### Patch Changes
