@@ -367,4 +367,141 @@ describe("@re-reduced/form core", () => {
     expect(intents).toEqual(["submit"]);
     store.destroy();
   });
+
+  it("supports callable Standard Schemas (ArkType-style) and Object.prototype field keys", () => {
+    const callableFieldSchema = Object.assign((_v: unknown) => {}, {
+      "~standard": {
+        version: 1 as const,
+        vendor: "arktype",
+        validate: (v: unknown) =>
+          typeof v === "string" && v.length > 0
+            ? { value: v }
+            : { issues: [{ message: "Required" }] },
+      },
+    }) as unknown as StandardSchemaV1<string, string>;
+
+    const protoKeySchema = makeStandardSchema<{ toString: string }>((v) =>
+      v.toString === ""
+        ? [{ message: "toString required", path: ["toString"] }]
+        : [],
+    );
+
+    const def = defineFormContainer("callable-and-proto", {
+      defaultValues: { toString: "" },
+      validators: {
+        onSubmit: protoKeySchema,
+        fields: { toString: { onChange: callableFieldSchema } },
+      },
+    });
+
+    const store = createFormStore(def);
+    store.actions.submit();
+    expect(store.get("errors").toString).toBe("toString required");
+    expect(store.get("isSubmitting")).toBe(false);
+
+    store.actions.setField({ name: "toString", value: "" });
+    expect(store.get("errors").toString).toBe("Required");
+    store.destroy();
+  });
+
+  it("runs field-level onChange alongside form-level onChange in setValues", () => {
+    const def = defineFormContainer("both-onchange", {
+      defaultValues: { email: "a@b.com", name: "Ada" },
+      validators: {
+        onChange: () => undefined,
+        fields: {
+          email: {
+            onChange: (v) => (v === "" ? "Email required" : undefined),
+          },
+        },
+      },
+    });
+
+    const store = createFormStore(def);
+    store.actions.setValues({ email: "" });
+    expect(store.get("errors").email).toBe("Email required");
+    store.destroy();
+  });
+
+  it("runs onChangeAsync on array actions, tracks debounce validating, and preserves sync/field errors", async () => {
+    const def = defineFormContainer("async-edges", {
+      defaultValues: { email: "", tags: ["a"] as string[] },
+      validators: {
+        onChangeAsync: async (v) => {
+          await delay(15);
+          return v.tags.length === 0
+            ? { tags: "Need at least one tag" }
+            : undefined;
+        },
+        fields: {
+          email: {
+            onChange: (v) => (!v.includes("@") ? "Needs @" : undefined),
+            onChangeAsyncDebounceMs: 25,
+            onChangeAsync: async () => {
+              await delay(10);
+              return undefined; // async passes, must NOT wipe sync "Needs @"
+            },
+          },
+        },
+      },
+    });
+
+    const store = createFormStore(def);
+
+    // Array removal triggers form onChangeAsync and marks validating immediately
+    store.actions.removeField({ name: "tags", index: 0 });
+    expect(store.$derived.isValidating.value).toBe(true);
+    expect(store.$derived.canSubmit.value).toBe(false);
+    await delay(30);
+    expect(store.$derived.isValidating.value).toBe(false);
+    expect(store.get("errors").tags).toBe("Need at least one tag");
+
+    // Field sync error is preserved when field async passes AND form async passes
+    store.actions.setField({ name: "email", value: "nope" });
+    expect(store.get("errors").email).toBe("Needs @");
+    expect(store.$derived.isValidating.value).toBe(true);
+    await delay(50);
+    expect(store.$derived.isValidating.value).toBe(false);
+    expect(store.get("errors").email).toBe("Needs @");
+
+    store.destroy();
+  });
+
+  it("discards stale onBlurAsync results when value changes and surfaces rejected async validators", async () => {
+    const def = defineFormContainer("blur-and-reject", {
+      defaultValues: { code: "bad", note: "" },
+      validators: {
+        fields: {
+          code: {
+            onBlurAsync: async (v) => {
+              await delay(25);
+              return v === "bad" ? "Stale blur error" : undefined;
+            },
+          },
+          note: {
+            onChangeAsync: async () => {
+              throw new Error("Validator crashed");
+            },
+          },
+        },
+      },
+    });
+
+    const store = createFormStore(def);
+
+    // Blur starts async validation on "bad", then user edits to "good" before blur finishes
+    store.actions.blurField("code");
+    await delay(5);
+    store.actions.setField({ name: "code", value: "good" });
+    await delay(35);
+    expect(store.get("errors").code).toBeUndefined();
+
+    // Rejected async validator surfaces message and clears validating
+    store.actions.setField({ name: "note", value: "hi" });
+    await delay(15);
+    expect(store.get("errors").note).toBe("Validator crashed");
+    expect(store.$derived.isValidating.value).toBe(false);
+
+    store.destroy();
+  });
 });

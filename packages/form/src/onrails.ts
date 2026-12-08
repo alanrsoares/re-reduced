@@ -31,10 +31,12 @@ export function withResultFields<
   I extends { kind: string },
 >(
   def: ContainerDef<S, R, D, I> & { name: string },
+  keys?: ReadonlyArray<FieldKey<S["values"]>>,
 ): ContainerDef<S, R, D & ResultFieldDerivations<S["values"]>, I> & {
   name: string;
 } {
-  const fieldKeys = Object.keys(def.state.values);
+  const fieldKeys =
+    keys ?? (Object.keys(def.state.values) as Array<FieldKey<S["values"]>>);
 
   return {
     ...def,
@@ -124,7 +126,7 @@ export function toFieldResult<V>(
   if (field.error !== undefined) {
     return err(field.error);
   }
-  return "items" in field ? ok(field.items) : ok(field.value);
+  return "value" in field ? ok(field.value) : ok(field.items);
 }
 
 /**

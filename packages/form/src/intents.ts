@@ -10,6 +10,8 @@ export interface FormValidateAsyncIntent {
   readonly key: string;
   readonly debounceMs?: number;
   readonly run: (signal: AbortSignal) => Promise<void>;
+  /** Optional hook called when this task is cancelled before completion. */
+  readonly onCancel?: () => void;
 }
 
 /**
@@ -26,11 +28,13 @@ export const formValidateAsync = (spec: {
   key: string;
   debounceMs?: number;
   run: (signal: AbortSignal) => Promise<void>;
+  onCancel?: () => void;
 }): FormValidateAsyncIntent => ({
   kind: "formValidateAsync",
   key: spec.key,
   debounceMs: spec.debounceMs,
   run: spec.run,
+  onCancel: spec.onCancel,
 });
 
 export const formSubmit = (
@@ -43,56 +47,103 @@ export const formSubmit = (
 interface PendingTask {
   timer?: ReturnType<typeof setTimeout>;
   controller: AbortController;
+  dispose: (cancelled: boolean) => void;
+}
+
+const isAbortError = (err: unknown): boolean =>
+  err instanceof Error && err.name === "AbortError";
+
+export interface FormInterpretersOptions {
+  /** Optional hook for unexpected non-abort rejections escaping an intent `run`. */
+  readonly onError?: (error: unknown) => void;
 }
 
 /**
  * Default interpreter bundle for `FormIntent` (`formValidateAsync` + `formSubmit`).
  *
  * - Per-key debounce and stale-request cancellation for async validation.
- * - Automatic abort on store destroy (via `ctx.signal`).
- * - Can be spread alongside custom interpreters when calling `createContainer`
- *   or `useContainer`, or wired automatically via `createFormStore` / `useFormContainer`.
+ * - Single store-scoped abort listener (completed validations never retain
+ *   cleanup closures in the container).
+ * - Handles rejected promises so unexpected failures never become unhandled rejections.
  */
-export function createFormInterpreters<
-  A = Record<string, never>,
->(): Interpreters<FormIntent, A> {
+export function createFormInterpreters<A = Record<string, never>>(
+  opts?: FormInterpretersOptions,
+): Interpreters<FormIntent, A> {
   const pendingValidations = new Map<string, PendingTask>();
   let pendingSubmit: AbortController | undefined;
+  const boundSignals = new WeakSet<AbortSignal>();
 
-  const cancelKey = (key: string) => {
-    const prev = pendingValidations.get(key);
-    if (!prev) return;
-    if (prev.timer !== undefined) clearTimeout(prev.timer);
-    prev.controller.abort();
-    pendingValidations.delete(key);
+  const disposeAll = () => {
+    for (const task of [...pendingValidations.values()]) {
+      task.dispose(true);
+    }
+    pendingValidations.clear();
+    pendingSubmit?.abort();
+    pendingSubmit = undefined;
+  };
+
+  const bindParentSignal = (signal: AbortSignal) => {
+    if (boundSignals.has(signal)) return;
+    boundSignals.add(signal);
+    if (signal.aborted) {
+      disposeAll();
+    } else {
+      signal.addEventListener("abort", disposeAll, { once: true });
+    }
   };
 
   return {
     formValidateAsync: (
       intent: FormValidateAsyncIntent,
       ctx: InterpCtx<A>,
-    ): (() => void) => {
-      cancelKey(intent.key);
+    ): void => {
+      bindParentSignal(ctx.signal);
 
-      const controller = new AbortController();
-      const onParentAbort = () => controller.abort();
+      const prev = pendingValidations.get(intent.key);
+      if (prev) prev.dispose(true);
+
       if (ctx.signal.aborted) {
-        controller.abort();
-      } else {
-        ctx.signal.addEventListener("abort", onParentAbort, { once: true });
+        intent.onCancel?.();
+        return;
       }
 
-      const task: PendingTask = { controller };
-      pendingValidations.set(intent.key, task);
+      const controller = new AbortController();
+      let disposed = false;
 
-      const execute = () => {
-        if (controller.signal.aborted) return;
-        void intent.run(controller.signal).finally(() => {
+      const task: PendingTask = {
+        controller,
+        dispose: (cancelled: boolean) => {
+          if (disposed) return;
+          disposed = true;
+          if (task.timer !== undefined) {
+            clearTimeout(task.timer);
+            task.timer = undefined;
+          }
+          if (cancelled) {
+            controller.abort();
+            intent.onCancel?.();
+          }
           if (pendingValidations.get(intent.key) === task) {
             pendingValidations.delete(intent.key);
           }
-          ctx.signal.removeEventListener("abort", onParentAbort);
-        });
+        },
+      };
+
+      pendingValidations.set(intent.key, task);
+
+      const execute = () => {
+        task.timer = undefined;
+        if (disposed || controller.signal.aborted) return;
+        void Promise.resolve()
+          .then(() => intent.run(controller.signal))
+          .catch((error) => {
+            if (!controller.signal.aborted && !isAbortError(error)) {
+              opts?.onError?.(error);
+            }
+          })
+          .finally(() => {
+            task.dispose(false);
+          });
       };
 
       if (intent.debounceMs && intent.debounceMs > 0) {
@@ -100,44 +151,29 @@ export function createFormInterpreters<
       } else {
         execute();
       }
-
-      return () => {
-        if (pendingValidations.get(intent.key) === task) {
-          cancelKey(intent.key);
-        }
-        ctx.signal.removeEventListener("abort", onParentAbort);
-      };
     },
 
-    formSubmit: (intent: FormSubmitIntent, ctx: InterpCtx<A>): (() => void) => {
+    formSubmit: (intent: FormSubmitIntent, ctx: InterpCtx<A>): void => {
+      bindParentSignal(ctx.signal);
+
       pendingSubmit?.abort();
+      if (ctx.signal.aborted) return;
 
       const controller = new AbortController();
-      const onParentAbort = () => controller.abort();
-      if (ctx.signal.aborted) {
-        controller.abort();
-      } else {
-        ctx.signal.addEventListener("abort", onParentAbort, { once: true });
-      }
-
       pendingSubmit = controller;
 
-      if (!controller.signal.aborted) {
-        void intent.run(controller.signal).finally(() => {
+      void Promise.resolve()
+        .then(() => intent.run(controller.signal))
+        .catch((error) => {
+          if (!controller.signal.aborted && !isAbortError(error)) {
+            opts?.onError?.(error);
+          }
+        })
+        .finally(() => {
           if (pendingSubmit === controller) {
             pendingSubmit = undefined;
           }
-          ctx.signal.removeEventListener("abort", onParentAbort);
         });
-      }
-
-      return () => {
-        controller.abort();
-        if (pendingSubmit === controller) {
-          pendingSubmit = undefined;
-        }
-        ctx.signal.removeEventListener("abort", onParentAbort);
-      };
     },
   };
 }

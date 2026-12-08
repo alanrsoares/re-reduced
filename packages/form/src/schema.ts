@@ -65,7 +65,7 @@ export type AsyncFormValidator<T extends Record<string, unknown>> =
 export const isStandardSchema = (
   value: unknown,
 ): value is StandardSchemaV1<unknown, unknown> =>
-  typeof value === "object" &&
+  (typeof value === "object" || typeof value === "function") &&
   value !== null &&
   "~standard" in value &&
   typeof (value as { "~standard"?: unknown })["~standard"] === "object" &&
@@ -102,7 +102,7 @@ const issuesToFormResult = <T extends Record<string, unknown>>(
   for (const issue of issues) {
     const key = extractRootKey(issue) as (keyof T & string) | undefined;
     if (key !== undefined) {
-      if (fieldErrors[key] === undefined) {
+      if (!Object.hasOwn(fieldErrors, key)) {
         fieldErrors[key] = issue.message;
       }
     } else if (formError === undefined) {

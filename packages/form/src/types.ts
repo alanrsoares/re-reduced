@@ -34,6 +34,7 @@ export type FormState<T extends Record<string, unknown>> = {
   touched: FieldFlags<T>;
   dirty: FieldFlags<T>;
   validating: FieldFlags<T>;
+  validatingForm: boolean;
   isSubmitting: boolean;
   submitCount: number;
   submitError: unknown;
@@ -123,6 +124,7 @@ export type FormActions<
     S,
     { readonly name: FieldKey<T>; readonly validating: boolean }
   >;
+  _setFormValidating: ActionSpec<S, boolean>;
   touchAll: ActionSpec<S, void>;
   validateField: ActionSpec<S, FieldKey<T>>;
   validateForm: ActionSpec<S, void>;
