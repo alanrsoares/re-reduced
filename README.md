@@ -76,6 +76,7 @@ Explore the full guide at **[alanrsoares.github.io/re-reduced](https://alanrsoar
 | `@re-reduced/react` | React 18+ adapter (`useContainer`, `useSelect`, `useStoreValues`, `useWatch`, context) |
 | `@re-reduced/preact` | Preact adapter with native signal rendering |
 | `@re-reduced/adapter-kit` | Renderer-agnostic `query` and `mutate` effect interpreters (e.g. TanStack Query) |
+| `@re-reduced/form` | Typed form containers with Standard Schema (Zod) validation, React/Preact hooks, and `@onrails/result` interop |
 | `@re-reduced/biome-plugin` | Biome lint rules catching type-blind pitfalls like unstable selectors |
 | `re-reduced` | **Frozen v1** (Redux / redux-saga helper) |
 
