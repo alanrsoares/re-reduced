@@ -1,16 +1,16 @@
 ---
 title: Getting started
-description: Install re-reduced and wire your first container.
+description: Install an adapter and wire your first signal-backed container.
 ---
 
 <Steps>
 
 <Step>
 
-### Install
+### Install an adapter
 
-Pick the renderer package — it re-exports the core, so it's the only dependency
-you need to import from.
+Pick the adapter for your renderer. Each adapter re-exports `@re-reduced/core`,
+so you only need one import in your app code.
 
 <Tabs items={["React", "Preact"]}>
 
@@ -38,8 +38,8 @@ bun add @re-reduced/preact @preact/signals-core @preact/signals
 
 ### Define a container
 
-A **container definition** is framework-agnostic — pure state, actions, and
-derivations. No React, no I/O.
+A **Container Definition** is framework-agnostic — pure state, pure transitions,
+and auto-tracked derivations. No renderer imports, no I/O.
 
 ```ts twoslash title="counter.container.ts"
 import { defineContainer } from "@re-reduced/react";
@@ -58,30 +58,32 @@ export const counter = defineContainer("counter", {
 ```
 
 <Callout>
-  `defineContainer(name, def)` is a single call. State, actions, and derivations
-  are inferred from the body; the effect-intent union is inferred from the
-  reactions the `effects` block returns (see [Effects](/docs/effects)) — no type
-  arguments needed.
+  `defineContainer(name, def)` is a single call with no manual type arguments.
+  State, actions, derivations, and the effect-intent union (see
+  [Effects &amp; intents](/docs/effects)) are all inferred from the definition.
 </Callout>
 
 </Step>
 
 <Step>
 
-### Use it in a component
+### Bind it in a component
 
 <Snippet id="counter-component" lang="tsx" />
 
 - `useContainer(def)` creates a **Store** scoped to this component and disposes
-  it on unmount. `store.actions` are referentially stable.
-- `useSelect(store, selector)` subscribes to a derived slice and re-renders the
-  component **only when that value changes**.
+  it on unmount. `store.actions` are referentially stable across renders.
+- `useSelect(store, selector)` subscribes to a single signal or derivation and
+  re-renders the component **only when that value changes**.
 
 </Step>
 
 <Step>
 
-### Share across a subtree
+### Lift to a subtree when needed
+
+When sibling components need the same Store, lift it with
+`createContainerContext` — without moving the state into a global store:
 
 ```tsx
 const CounterCtx = createContainerContext(counter);
@@ -92,8 +94,8 @@ const CounterCtx = createContainerContext(counter);
 ```
 
 <Callout type="warn">
-  `init` is applied at construction and is **not** reactive — to reset, dispatch
-  an action.
+  `init` is shallow-merged once at construction and is **not** reactive. To
+  update state later, dispatch an action.
 </Callout>
 
 </Step>

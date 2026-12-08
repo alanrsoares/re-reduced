@@ -9,6 +9,13 @@ import {
   BenchScaling,
   BenchThroughput,
 } from "@/components/bench";
+import {
+  EffectsLoopIllustration,
+  LocalToLiftedIllustration,
+  MultiRendererIllustration,
+  PerFieldSignalsIllustration,
+  TestingStackIllustration,
+} from "@/components/illustrations";
 import { Snippet } from "@/components/snippet";
 
 export function getMDXComponents(components?: MDXComponents) {
@@ -24,6 +31,12 @@ export function getMDXComponents(components?: MDXComponents) {
     PopupTrigger,
     // <Snippet id="…" /> — render a generated, type-checked snippet module
     Snippet,
+    // monoline architectural illustrations
+    PerFieldSignalsIllustration,
+    EffectsLoopIllustration,
+    MultiRendererIllustration,
+    LocalToLiftedIllustration,
+    TestingStackIllustration,
     // benchmark charts + tables, rendered from lib/bench-results.json
     BenchProvenance,
     BenchThroughput,

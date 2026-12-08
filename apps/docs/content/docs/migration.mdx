@@ -1,42 +1,44 @@
 ---
 title: Migrating from v1
-description: How v2 relates to the original Redux/redux-saga helper.
+description: How re-reduced v2 relates to the original Redux and redux-saga helper.
 ---
 
-re-reduced **v1** was a helper layer over Redux, redux-saga, and react-redux.
-re-reduced **v2** is a different paradigm: a signal-backed, component-scoped
-state-machine + effect container that composes with your data layer instead of
-owning a global store. There is **no automated codemod** — this is a conceptual
-migration.
+re-reduced **v1** was a convenience layer over Redux, redux-saga, and
+react-redux. re-reduced **v2** is a different architecture: a signal-backed,
+component-scoped state and effect container that composes alongside your data
+layer instead of owning a global store.
 
-## What stays available
+There is **no automated codemod** — moving from v1 to v2 is a conceptual shift.
+
+## v1 remains supported as-is
 
 v1 is frozen and continues to publish as **`re-reduced@2`**. Existing apps on
-`^2` keep working indefinitely; nothing forces an upgrade. The v2 line ships
-under the **`@re-reduced/*`** scope.
+`^2` keep working without disruption; nothing forces an upgrade. All v2
+packages live under the **`@re-reduced/*`** scope.
 
 ## Concept mapping
 
-| v1 (Redux/saga) | v2 |
+| v1 (Redux / redux-saga) | v2 (`@re-reduced/*`) |
 | --- | --- |
-| `createActions` / FSA action creators | `defineContainer` `actions` block |
-| Higher-order reducers (`createReducer`, `reduce`/`fold`) | transitions inside `actions` |
+| `createActions` / FSA action creators | `actions` block in `defineContainer` |
+| Higher-order reducers (`createReducer`, `reduce` / `fold`) | Partial-return transitions inside `actions` |
 | `connect` / `connectWithActions` | `useContainer` + `useSelect` (or `createContainerContext`) |
 | `useReduxState` / selectors | `derive` + `useSelect` |
-| redux-saga workers / the `workflow` request+collection reducers | `effects` reactions + intents, with server data in your query library |
-| global store | component-scoped Store (lift via context when needed) |
+| redux-saga workers & `workflow` request/collection reducers | `effects` reactions + intents, with server data in your query library |
+| Single global Redux store | Component-scoped Store (lifted via Context when needed) |
 
-## Mindset shifts
+## Four mindset shifts
 
-- **Local-first, not global.** A Store is scoped to a component or a provider,
-  not the whole app.
-- **Server state isn't mirrored.** Drop the request/collection reducers; read
-  server data from TanStack Query and keep only UI/transition state in the
-  container. Bridge fetches that gate a transition with the `query` intent.
-- **Errors live in state**, not in thrown exceptions or `Result` returns from
-  reducers.
-- **Effects are intents**, interpreted by the renderer adapter — no saga
-  middleware.
+- **Local-first, not global.** A Store starts scoped to a single component and
+  disposes on unmount. Lift it to a Provider only when sibling components need
+  shared state.
+- **Don't mirror server state.** Drop request/collection reducers. Render server
+  data directly from TanStack Query (or your preferred data layer), and use the
+  `query` intent only when fetched data gates a transition.
+- **Errors live in state.** Transitions never throw and never return a `Result`
+  — model validation or failure states explicitly as fields in state.
+- **Effects are data, not middleware.** Reactions return plain-data Effect
+  Intents interpreted by the adapter — no saga generators or middleware chains.
 
-If you only need typed actions + reducers and want to stay on Redux, v1
-(`re-reduced@2`) remains a valid choice.
+If you only want typed actions and reducers on top of an existing Redux store,
+staying on v1 (`re-reduced@2`) remains a completely valid choice.

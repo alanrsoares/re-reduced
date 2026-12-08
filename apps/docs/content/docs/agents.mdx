@@ -1,31 +1,33 @@
 ---
 title: Agents & LLMs
-description: Machine-readable docs and a Claude Code skill for coding agents.
+description: Machine-readable llms.txt endpoints, a Claude Code skill, and Biome lint guards for coding agents.
 ---
 
-re-reduced ships first-class context for coding agents — so an LLM writing
-re-reduced code gets the API and the gotchas, not a guess.
+re-reduced ships first-class context for coding agents so an LLM working in your
+codebase gets the exact v2 API, conventions, and pitfalls — instead of guessing
+from stale v1 Redux patterns.
 
 ## LLM-readable docs
 
-This site serves the standard [llms.txt](https://llmstxt.org/) endpoints, plus a
-Markdown copy of every page:
+This site exposes standard [llms.txt](https://llmstxt.org/) endpoints alongside
+a raw Markdown version of every page:
 
-| URL (relative to the site root) | What |
+| URL (relative to site root) | Contents |
 | --- | --- |
 | `/llms.txt` | Index of every page (titles, descriptions, links) |
-| `/llms-full.txt` | The entire docs as one Markdown document |
-| `/llms.mdx/docs/<page>/content.md` | A single page as raw Markdown |
+| `/llms-full.txt` | The entire documentation corpus as one Markdown file |
+| `/llms.mdx/docs/<page>/content.md` | Any individual doc page as raw Markdown |
 
-Every doc page also has a **Copy Markdown** button in its header. Point your
-agent at `/llms-full.txt` for the whole corpus, or `/llms.txt` to let it fetch
-pages on demand.
+Every doc page also includes a **Copy Markdown** button in its header. Point
+your agent at `/llms-full.txt` for full context, or `/llms.txt` to fetch pages
+on demand.
 
-## Claude Code skill
+## Coding-agent skill
 
-A [Claude Code skill](https://docs.claude.com/en/docs/claude-code/skills) teaches
-an agent the container API, the single-call `defineContainer`, the SSOT
-discipline, and the one footgun TypeScript can't catch (unstable selectors).
+A dedicated [agent skill](https://docs.claude.com/en/docs/claude-code/skills)
+teaches coding agents the single-call `defineContainer` API, partial-return
+actions, server-state boundaries, and the one footgun TypeScript can't catch
+(allocating fresh objects inside `useSelect`).
 
 <Steps>
 <Step>
@@ -38,17 +40,17 @@ curl -fsSL https://raw.githubusercontent.com/alanrsoares/re-reduced/main/skills/
 ```
 </Step>
 <Step>
-Claude Code auto-discovers it. The skill triggers whenever the agent sees
-`defineContainer`, `useSelect`, an effect intent, or any `@re-reduced/*` import.
+Agents auto-discover the skill whenever they encounter `defineContainer`,
+`useSelect`, an Effect Intent, or any `@re-reduced/*` import.
 </Step>
 </Steps>
 
 The skill source lives at
 [`skills/re-reduced/SKILL.md`](https://github.com/alanrsoares/re-reduced/blob/main/skills/re-reduced/SKILL.md).
 
-## Lint the type-blind mistakes
+## Lint type-blind mistakes
 
-Pair the skill with [`@re-reduced/biome-plugin`](/docs/testing) — its
-`no-unstable-selector` rule catches the fresh-object-in-selector footgun that
-type-checks but kills the render bail-out, so agent-written code gets caught at
-lint time too.
+Pair the skill with [`@re-reduced/biome-plugin`](/docs/testing#catching-selector-footguns-at-lint-time).
+Its `no-unstable-selector` rule flags selectors that return fresh object
+literals — catching a subtle performance regression that passes `tsc` cleanly,
+whether written by a human or an agent.

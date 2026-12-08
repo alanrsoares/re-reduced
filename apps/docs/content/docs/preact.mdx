@@ -1,12 +1,14 @@
 ---
 title: Preact
-description: The @re-reduced/preact bindings and native signal rendering.
+description: The @re-reduced/preact adapter and native signal rendering.
 ---
 
-`@re-reduced/preact` mirrors the React API but binds through Preact's native
-signal integration (`@preact/signals`). Reading a selector's value during render
-subscribes the component fine-grainedly; a signal rendered directly in JSX
-updates its text node with no VDOM diff at all.
+`@re-reduced/preact` mirrors the React adapter API while binding through
+Preact's native signal integration (`@preact/signals`). Reading a selector's
+value during render subscribes the component fine-grainedly, and passing a
+signal directly into JSX updates its text node without a VDOM diff at all.
+
+<MultiRendererIllustration />
 
 ## Hooks
 
@@ -19,26 +21,34 @@ import {
 } from "@re-reduced/preact";
 ```
 
-The surface is identical to React's — `useSelect` returns the selected value and
-the component re-renders only when it changes.
+The API matches `@re-reduced/react`: `useContainer` scopes a Store to the
+component, and `useSelect` returns the selected slice so the component
+re-renders only when that value changes.
 
 ```tsx
 function Counter() {
   const store = useContainer(counter);
   const count = useSelect(store, (s) => s.count.value);
-  return <button type="button" onClick={() => store.actions.add(1)}>{count}</button>;
+  return (
+    <button type="button" onClick={() => store.actions.add(1)}>
+      {count}
+    </button>
+  );
 }
 ```
 
-## Same definition, different renderer
+## One definition, multiple renderers
 
-The container definition is framework-agnostic, so the *exact same* definition
-powers both the React and Preact examples — only the import of the renderer
-package differs:
+Because a **Container Definition** imports nothing from React or Preact, the
+exact same file runs unchanged under both adapters — only the adapter import in
+your UI components differs:
 
 ```ts
-// works unchanged under @re-reduced/react and @re-reduced/preact
-export const todos = defineContainer("todos", { /* state, actions, derive, effects */ });
+// Runs unchanged under @re-reduced/react, @re-reduced/preact, or headless @re-reduced/core
+export const todos = defineContainer("todos", {
+  /* state, actions, derive, effects */
+});
 ```
 
-A full runnable app lives in `examples/preact-todo`.
+See a complete runnable Preact app sharing its container with the React example
+in [`examples/preact-todo`](https://github.com/alanrsoares/re-reduced/tree/main/examples/preact-todo).

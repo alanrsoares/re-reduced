@@ -1,13 +1,18 @@
 ---
 title: Core concepts
-description: Containers, state, actions, derivations, and the signal-backed store.
+description: Container Definitions, per-field signals, partial-return actions, derivations, and selectors.
 ---
 
 ## Container Definition vs Store
 
-A **Container Definition** (`defineContainer`) is a blueprint: pure data and
-pure functions. A **Store** (`createContainer`, or `useContainer` in a
-component) is a live, signal-backed instance of that blueprint.
+A **Container Definition** (`defineContainer`) is a static blueprint: initial
+state, transitions, derivations, and optional reactions. It holds no runtime
+state and imports no renderer.
+
+A **Store** (`createContainer`, or `useContainer` inside a component) is a live,
+signal-backed instance of that blueprint. You can spin up as many independent
+Stores from the same definition as you have component instances — each disposes
+cleanly on unmount.
 
 ```ts twoslash
 import { createContainer, defineContainer } from "@re-reduced/react";
@@ -16,12 +21,14 @@ const def = defineContainer("todos", { state: { draft: "" }, actions: (on) => ({
 const store = createContainer(def); // live Store
 ```
 
-## State is per-field signals
+## Per-field signals
 
-The Store holds **one signal per top-level state key**. You author transitions
-immutably as usual; on dispatch the Store shallow-diffs the returned object and
-writes only the keys that changed. A reader of one field re-renders only when
-that field changes — granularity is structural, not selector-discipline.
+A Store creates **one signal per top-level state key**. On dispatch, the Store
+writes only the keys returned by the action handler and notifies only the
+subscribers reading those signals. Fine-grained rendering is structural — you
+don't have to police memoization across your component tree.
+
+<PerFieldSignalsIllustration />
 
 ```ts twoslash
 import { createContainer, defineContainer } from "@re-reduced/react";
@@ -30,21 +37,21 @@ const store = createContainer(
 );
 // ---cut---
 store.$state.draft; // ReadSignal<string>
-store.getState();   // glitch-free snapshot (a shallow copy)
-store.get("draft"); // one field, no copy: use in hot handlers
+store.getState();   // glitch-free snapshot (shallow copy of all keys)
+store.get("draft"); // read one field with zero allocation — ideal in handlers
 ```
 
-`getState()` copies the top-level keys on every call. `store.get(key)` reads one
-field without a copy. To observe every committed action, for logging or
-devtools, call `store.onAction((name, payload) => …)`. It returns an
-unsubscribe function.
+- Prefer `store.get(key)` inside event handlers or hot loops; `getState()`
+  allocates a shallow snapshot of every top-level key.
+- To observe every committed action (for logging or devtools), subscribe with
+  `store.onAction((name, payload) => …)`, which returns an unsubscribe function.
 
 ## Actions are pure transitions
 
-Actions are `(state, payload) => Partial<state>`. A handler returns **only the
-keys it changes** — they're merged into state, so there's no `...s` spread. The
-`on` builder captures the payload type; an action whose handler ignores the
-payload is nullary. `state` is read-only.
+An **Action** has the shape `(state, payload) => Partial<state>`. Return **only
+the keys you change** — the Store merges them in and writes just those signals,
+so there's no `...s` spread boilerplate. The `on` helper captures the payload
+type; omit the type parameter for nullary actions. `state` is read-only.
 
 ```ts
 actions: (on) => ({
@@ -52,28 +59,33 @@ actions: (on) => ({
   clear: on(() => ({ items: [] })),
 })
 
-store.actions.filterChanged("done"); // typed
+store.actions.filterChanged("done"); // typed payload
 store.actions.clear();                // nullary
 ```
 
-Returning a subset merges; only changed signals are written, so dispatch stays
-**O(changed keys)** regardless of how many fields the container has (see the
-[benchmarks](/docs/benchmarks)). A spread still works — it's just unnecessary.
+Because only returned keys are written, dispatch stays **O(changed keys)** even
+in large containers (see [Benchmarks](/docs/benchmarks)). Spreading `...s` still
+works, it's just unnecessary overhead.
 
-Transitions **never throw and never return a `Result`**. Model a fallible
-transition by writing a discriminated-union error field into state, and expose
-validity as a derivation the view reads before dispatching:
+### Errors live in state
+
+Transitions **never throw and never return a `Result`**. Represent a fallible
+transition by writing an error field into state, and expose validity as a
+derivation the UI can read before dispatching:
 
 ```ts
 submit: on((s) =>
-  s.draft.trim() === "" ? { error: "empty" } : { error: null, /* ... */ })
+  s.draft.trim() === ""
+    ? { error: "Title can't be empty" }
+    : { error: null, draft: "" },
+)
 ```
 
 ## Derivations
 
-`derive` builds **auto-tracked computed** values. A derivation recomputes only
-when the signals it reads change, and a reader bails out when its value is
-unchanged.
+`derive` defines **auto-tracked computed values** over state signals. A
+**Derivation** recomputes only when a signal it actually read changes, and
+downstream readers bail out when the derived output is equal.
 
 ```ts twoslash
 import { createContainer, defineContainer, useSelect } from "@re-reduced/react";
@@ -91,9 +103,9 @@ const store = createContainer(todos);
 useSelect(store, (_s, d) => d.canSubmit.value);
 ```
 
-## Selecting
+## Selecting at the renderer edge
 
-`useSelect(store, (state, derived) => T)` returns the selected value and
-subscribes the component to it. Return primitives or stable references — a
-selector that builds a fresh object every call defeats the bail-out, exactly
-like Redux/Zustand selectors.
+`useSelect(store, (state, derived) => T)` reads a slice of state or derivations
+and subscribes the component to it. Return primitives or stable references — a
+selector that allocates a fresh object on every call defeats the bail-out unless
+you pass an equality function (such as `shallow` from `@re-reduced/core`).

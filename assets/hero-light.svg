@@ -1,0 +1,141 @@
+<svg width="1200" height="360" viewBox="0 0 1200 360" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="re-reduced — Signal-backed state and effect containers for React and Preact">
+  <title>re-reduced — Signal-backed state and effect containers for React and Preact</title>
+  <defs>
+    <pattern id="dot-grid-light" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#CBD5E1" opacity="0.55" />
+    </pattern>
+    <radialGradient id="glow-light" cx="76%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#EF5C4C" stop-opacity="0.11" />
+      <stop offset="65%" stop-color="#2E2A7C" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="bg-light" x1="0" y1="0" x2="1200" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAFAFC" />
+      <stop offset="100%" stop-color="#F4F4F8" />
+    </linearGradient>
+  </defs>
+
+  <!-- card background -->
+  <rect x="1" y="1" width="1198" height="358" rx="20" fill="url(#bg-light)" stroke="#E2E5EE" stroke-width="1.5" />
+  <rect x="1" y="1" width="1198" height="358" rx="20" fill="url(#dot-grid-light)" />
+  <rect x="1" y="1" width="1198" height="358" rx="20" fill="url(#glow-light)" />
+
+  <!-- left: brand lockup -->
+  <g transform="translate(68, 72)">
+    <!-- logo mark scaled to 76x76 -->
+    <g transform="scale(1.1875)">
+      <g stroke="#2E2A7C" stroke-opacity="0.22" stroke-width="1.5" stroke-linecap="round">
+        <line x1="32" y1="13.5" x2="32" y2="19.5" />
+        <line x1="48" y1="41.2" x2="43.5" y2="38.6" />
+        <line x1="16" y1="41.2" x2="20.5" y2="38.6" />
+      </g>
+      <g stroke="#EF5C4C" stroke-width="2.5" stroke-linecap="round">
+        <line x1="36.8" y1="10.8" x2="48" y2="17.2" />
+        <line x1="52.8" y1="25.5" x2="52.8" y2="38.5" />
+        <line x1="48" y1="46.8" x2="36.8" y2="53.2" />
+        <line x1="27.2" y1="53.2" x2="16" y2="46.8" />
+        <line x1="11.2" y1="38.5" x2="11.2" y2="25.5" />
+        <line x1="16" y1="17.2" x2="27.2" y2="10.8" />
+      </g>
+      <g fill="#2E2A7C">
+        <circle cx="32" cy="8" r="3.75" />
+        <circle cx="52.78" cy="20" r="3.75" />
+        <circle cx="52.78" cy="44" r="3.75" />
+        <circle cx="32" cy="56" r="3.75" />
+        <circle cx="11.22" cy="44" r="3.75" />
+        <circle cx="11.22" cy="20" r="3.75" />
+      </g>
+      <polygon points="32,20.5 42.5,26.25 32,32 21.5,26.25" fill="#FF7A6B" />
+      <polygon points="21.5,26.25 32,32 32,43.5 21.5,37.75" fill="#EF5C4C" />
+      <polygon points="42.5,26.25 32,32 32,43.5 42.5,37.75" fill="#C93B2B" />
+    </g>
+
+    <!-- wordmark -->
+    <text x="96" y="53" fill="#18182B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="54" font-weight="750" letter-spacing="-2.2">re-reduced</text>
+
+    <!-- subtitle -->
+    <text x="4" y="122" fill="#475569" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="21" font-weight="450">
+      Signal-backed state &amp; effect containers for React and Preact.
+    </text>
+    <text x="4" y="152" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="16" font-weight="400">
+      Own transitions and effect intent — leave server state to your data layer.
+    </text>
+
+    <!-- feature pills -->
+    <g transform="translate(4, 184)">
+      <rect x="0" y="0" width="172" height="32" rx="16" fill="#FFFFFF" stroke="#E2E5EE" stroke-width="1.2" />
+      <circle cx="18" cy="16" r="3.5" fill="#EF5C4C" />
+      <text x="31" y="20" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="500">per-field signals</text>
+
+      <rect x="184" y="0" width="110" height="32" rx="16" fill="#FFFFFF" stroke="#E2E5EE" stroke-width="1.2" />
+      <circle cx="202" cy="16" r="3.5" fill="#2E2A7C" />
+      <text x="215" y="20" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="500">zero-any</text>
+
+      <rect x="306" y="0" width="160" height="32" rx="16" fill="#FFFFFF" stroke="#E2E5EE" stroke-width="1.2" />
+      <circle cx="324" cy="16" r="3.5" fill="#EF5C4C" />
+      <text x="337" y="20" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="500">effects as data</text>
+    </g>
+  </g>
+
+  <!-- right: monoline architectural schematic -->
+  <g transform="translate(706, 52)">
+    <!-- outer schematic frame -->
+    <rect x="0" y="0" width="430" height="256" rx="14" fill="#FFFFFF" fill-opacity="0.88" stroke="#DCE1EC" stroke-width="1.5" />
+
+    <!-- action node -->
+    <rect x="20" y="96" width="92" height="40" rx="8" fill="#FFF5F4" stroke="#EF5C4C" stroke-width="1.5" />
+    <text x="66" y="113" text-anchor="middle" fill="#C93B2B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600">action()</text>
+    <text x="66" y="127" text-anchor="middle" fill="#EF5C4C" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5">{ count }</text>
+
+    <!-- arrow: action -> store -->
+    <path d="M112 116 H142" stroke="#EF5C4C" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M137 111.5 L142.5 116 L137 120.5" stroke="#EF5C4C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- store box -->
+    <rect x="146" y="34" width="108" height="164" rx="10" fill="#FAFAFC" stroke="#2E2A7C" stroke-width="1.5" />
+    <text x="200" y="55" text-anchor="middle" fill="#2E2A7C" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600">STORE</text>
+    <line x1="160" y1="64" x2="240" y2="64" stroke="#E2E5EE" stroke-width="1" />
+
+    <!-- signal rows inside store -->
+    <!-- count (active) -->
+    <rect x="158" y="76" width="84" height="28" rx="6" fill="#FFF5F4" stroke="#EF5C4C" stroke-width="1.4" />
+    <circle cx="170" cy="90" r="3" fill="#EF5C4C" />
+    <text x="179" y="94" fill="#18182B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600">$count</text>
+
+    <!-- draft (idle) -->
+    <rect x="158" y="114" width="84" height="28" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+    <circle cx="170" cy="128" r="2.75" fill="#94A3B8" />
+    <text x="179" y="132" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">$draft</text>
+
+    <!-- filter (idle) -->
+    <rect x="158" y="152" width="84" height="28" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+    <circle cx="170" cy="166" r="2.75" fill="#94A3B8" />
+    <text x="179" y="170" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">$filter</text>
+
+    <!-- connectors: store -> UI leaves -->
+    <path d="M242 90 H282" stroke="#EF5C4C" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M277 85.5 L282.5 90 L277 94.5" stroke="#EF5C4C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <path d="M242 128 H282" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 3" stroke-linecap="round" />
+    <path d="M242 166 H282" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 3" stroke-linecap="round" />
+
+    <!-- UI leaf 1: re-renders -->
+    <rect x="286" y="72" width="124" height="36" rx="8" fill="#FFF5F4" stroke="#EF5C4C" stroke-width="1.5" />
+    <text x="348" y="88" text-anchor="middle" fill="#18182B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600">&lt;Badge /&gt;</text>
+    <text x="348" y="101" text-anchor="middle" fill="#EF5C4C" font-family="ui-sans-serif, sans-serif" font-size="9.5" font-weight="600">re-renders</text>
+
+    <!-- UI leaf 2: bails out -->
+    <rect x="286" y="114" width="124" height="28" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 3" />
+    <text x="348" y="131.5" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">&lt;Input /&gt; · skip</text>
+
+    <!-- UI leaf 3: bails out -->
+    <rect x="286" y="152" width="124" height="28" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 3" />
+    <text x="348" y="169.5" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">&lt;Tabs /&gt; · skip</text>
+
+    <!-- bottom intent rail -->
+    <path d="M200 198 V220 H242" stroke="#2E2A7C" stroke-opacity="0.55" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="200" cy="198" r="2.5" fill="#2E2A7C" />
+    <rect x="242" y="207" width="168" height="26" rx="7" fill="#F4F3FF" stroke="#C7C5F4" stroke-width="1.2" />
+    <text x="326" y="223.5" text-anchor="middle" fill="#2E2A7C" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500">intent → interpreter</text>
+  </g>
+</svg>

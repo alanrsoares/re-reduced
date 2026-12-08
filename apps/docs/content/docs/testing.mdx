@@ -1,19 +1,21 @@
 ---
 title: Testing
-description: Test your logic without a renderer — plus type tests and render-count tests.
+description: Test transitions, derivations, effect intents, types, and fine-grained re-renders.
 ---
 
-Testing is where re-reduced's design pays off. A **Container Definition** is pure
-data and pure functions, so the bulk of your logic — transitions, derivations,
-and effect intent — is testable with **no renderer, no DOM, no mocking**. The
-renderer adapters add a thin layer you test separately.
+Because a **Container Definition** is pure data and pure functions, the vast
+majority of your logic — transitions, derivations, and effect intent — tests
+with **no renderer, no DOM, and no mocking**. Renderer tests stay thin and
+focused on binding behavior.
 
-Examples below use `bun:test`, but nothing is bun-specific.
+The examples below use `bun:test`, though nothing here is Bun-specific.
 
-## 1. The pure container (no renderer)
+<TestingStackIllustration />
 
-Instantiate a Store with `createContainer`, dispatch actions, and assert on
-`getState()` and the derived signals. This covers most of your logic.
+## 1. Pure container tests (no DOM)
+
+Create a live Store with `createContainer`, dispatch actions, and assert on
+`getState()` and `$derived`. This layer should carry most of your test suite.
 
 ```ts title="todos.container.spec.ts"
 import { describe, expect, it } from "bun:test";
@@ -31,7 +33,7 @@ describe("todos", () => {
     expect(store.getState().draft).toBe("");
   });
 
-  it("rejects an empty draft into state (no throw, no Result)", () => {
+  it("writes validation errors into state instead of throwing", () => {
     const store = createContainer(todos, { init: { draft: "   " } });
     store.actions.submit();
     expect(store.getState().error).toBe("Title can't be empty");
@@ -47,83 +49,61 @@ describe("todos", () => {
 ```
 
 <Callout title="Why this is the whole point">
-No `Provider`, no `renderHook`, no fake store. Transitions are `(state, payload)
-=> state` and derivations are pure, so they test like any other function.
+  No `Provider`, no `renderHook`, no fake store. Transitions are
+  `(state, payload) => Partial<state>` and derivations are pure, so they test
+  at full speed like any other TypeScript module.
 </Callout>
 
-## 2. Effects — assert intents with stub interpreters
+## 2. Effect intents with `createTestStore`
 
-Reactions emit **intents**, which are plain data. Register stub interpreters
-that capture them, dispatch the trigger, and assert what was emitted — no
-network, no timers.
+Reactions emit plain-data intents. Use `createTestStore` to stub every intent
+kind automatically and record emitted intents in `store.intents` — no network,
+no timers, no boilerplate registry:
 
 ```ts title="effects.spec.ts"
-import { describe, expect, it } from "bun:test";
-import { createContainer, type BuiltinIntent } from "@re-reduced/core";
+import { expect, it } from "bun:test";
+import { createTestStore } from "@re-reduced/core";
 import { todos } from "../src/todos.container";
 
-it("load emits a query intent", () => {
-  const intents: BuiltinIntent[] = [];
-  const store = createContainer(todos, {
-    interpreters: {
-      query: (intent) => void intents.push(intent),
-      timeout: () => {},
-      storageSet: () => {},
-    },
-  });
-
-  store.actions.load();
-
-  expect(intents).toHaveLength(1);
-  expect(intents[0].kind).toBe("query");
-});
-```
-
-`createContainer` throws when an emitted intent kind has no interpreter, so the
-registry above must list every kind. `createTestStore` removes that work. It
-stubs every kind and records the emitted intents in `store.intents`:
-
-```ts
-import { createTestStore } from "@re-reduced/core";
-
-it("load emits a query intent", () => {
+it("load emits a query intent and handles the result", () => {
   const store = createTestStore(todos);
 
   store.actions.load();
 
   expect(store.intents.map((i) => i.kind)).toEqual(["query"]);
+
+  // Drive the captured intent callback to verify the follow-up action
+  const intent = store.intents[0];
+  if (intent.kind === "query") {
+    intent.onData([{ id: "1", title: "Ship v2", done: false }]);
+  }
+  expect(store.getState().items).toHaveLength(1);
 });
 ```
 
-Pass `interpreters` to run a real interpreter for chosen kinds. The store still
-records those intents. Call `store.clearIntents()` to reset the record.
+Pass an `interpreters` option to `createTestStore` if you want a real
+interpreter to run for specific kinds (emitted intents are still recorded). Call
+`store.clearIntents()` to reset the log between assertions.
 
-To test the result path, drive the captured intent's callback and assert the
-follow-up action landed:
+## 3. Compile-time type tests
 
-```ts
-const q = intents[0];
-if (q.kind === "query") q.onData([{ id: "1", title: "x", done: false }]);
-expect(store.getState().items).toHaveLength(1);
-```
-
-## 3. Type tests
-
-Inference is part of the contract, so test it at compile time with
-[`ts-expect`](https://github.com/TypeStrong/ts-expect). These assertions are
-enforced by `tsc`, not at runtime.
+Type inference is part of your container's public contract. Pin it at compile
+time with [`ts-expect`](https://github.com/TypeStrong/ts-expect) — enforced by
+`tsc` with zero runtime overhead:
 
 ```ts title="todos.types.spec.ts"
 import { expectType, type TypeEqual } from "ts-expect";
 import { createContainer } from "@re-reduced/core";
 import { todos } from "../src/todos.container";
 
-// keep type-only assertions in an uncalled function — tsc checks it, the
-// runtime never executes the @ts-expect-error lines
+// Keep type-only assertions inside an uncalled function so tsc checks them
+// without executing the @ts-expect-error lines at runtime.
 function _types() {
   const c = createContainer(todos);
 
-  expectType<TypeEqual<Parameters<typeof c.actions.filterChanged>, [payload: "all" | "active" | "done"]>>(true);
+  expectType<
+    TypeEqual<Parameters<typeof c.actions.filterChanged>, [payload: "all" | "active" | "done"]>
+  >(true);
   expectType<TypeEqual<Parameters<typeof c.actions.submit>, []>>(true);
 
   // @ts-expect-error wrong payload type
@@ -132,22 +112,21 @@ function _types() {
 ```
 
 <Callout type="warn">
-Make sure your `tsconfig` `include`s the test files, otherwise `tsc` never
-checks these assertions. The interpreter registry is typed too — a missing
-interpreter for an emitted intent kind is a compile error.
+  Make sure your `tsconfig` includes your test files — otherwise `tsc` skips
+  these assertions. The interpreter registry is checked at compile time too:
+  omitting an interpreter for an emitted intent kind fails typechecking.
 </Callout>
 
-## 4. Renderer tests (fine-grained re-renders)
+## 4. Renderer & render-count tests
 
-The adapters bind the Store to the renderer. Use the framework's testing library
-with a DOM (e.g. `happy-dom`) to assert behavior — and that a dispatch
-re-renders **only** the component reading the changed slice.
+Keep DOM tests focused on adapter wiring and verifying that a dispatch
+re-renders **only** the component subscribed to the changed signal.
 
 <Tabs items={["React", "Preact"]}>
 <Tab value="React">
 
 ```tsx title="render.spec.tsx"
-import { describe, expect, it } from "bun:test";
+import { expect, it } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useContainer, useSelect } from "@re-reduced/react";
 import { counter } from "../src/counter.container";
@@ -173,7 +152,7 @@ it("re-renders only on the slice it reads", () => {
 
 ```tsx title="render.spec.tsx"
 /** @jsxImportSource preact */
-import { describe, expect, it } from "bun:test";
+import { expect, it } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/preact";
 import { useContainer, useSelect } from "@re-reduced/preact";
 import { counter } from "../src/counter.container";
@@ -193,11 +172,11 @@ it("updates via native signal tracking", () => {
 </Tab>
 </Tabs>
 
-A couple of practical notes for DOM tests under bun:
+### Practical tips for DOM tests under Bun
 
 <Steps>
 <Step>
-Register DOM globals once via a preload — `bunfig.toml`:
+Register DOM globals once via a preload in `bunfig.toml`:
 
 ```toml
 [test]
@@ -210,20 +189,27 @@ GlobalRegistrator.register();
 ```
 </Step>
 <Step>
-Add `afterEach(cleanup)` so mounted trees don't leak between tests.
+Call `afterEach(cleanup)` so mounted trees don't leak between tests.
 </Step>
 <Step>
 `useContainer` is StrictMode-safe and `useSelect` is tearing-safe under
-transitions, so you can render under `<StrictMode>` and dispatch inside
+concurrent transitions, so you can test inside `<StrictMode>` and
 `startTransition` without flakiness.
 </Step>
 </Steps>
 
-## What to test where
+## Catching selector footguns at lint time
 
-| Layer | Tooling | What |
+TypeScript cannot tell when a `useSelect` callback returns a freshly allocated
+object literal on every run — which silently breaks the render bail-out. Add
+`@re-reduced/biome-plugin` to your Biome config to catch unstable selectors
+statically before tests even run.
+
+## Summary
+
+| Layer | Tooling | What to verify |
 | --- | --- | --- |
-| Transitions & derivations | `createContainer` + assertions | the bulk of your logic |
-| Effects | stub interpreters capturing intents | which intents fire, and the result path |
-| Inference | `ts-expect` + `tsc` | action/derived/interpreter types |
-| Rendering | testing-library + happy-dom | binding, fine-grained re-renders |
+| Transitions & derivations | `createContainer` | Core business rules and edge cases |
+| Effects | `createTestStore` | Emitted intents and result callbacks |
+| Inference | `ts-expect` + `tsc` | Action payloads, derivations, interpreter coverage |
+| Rendering | testing-library + happy-dom | Adapter wiring and selective re-renders |

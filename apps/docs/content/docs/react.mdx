@@ -1,10 +1,12 @@
 ---
 title: React
-description: The @re-reduced/react bindings.
+description: The @re-reduced/react adapter — hooks, context lifting, and concurrent safety.
 ---
 
-`@re-reduced/react` re-exports the core and adds the React bindings. It targets
-React 18+ (it's built on `useSyncExternalStore`).
+`@re-reduced/react` re-exports `@re-reduced/core` and provides the React 18+
+adapter, built on `useSyncExternalStore` for tearing-safe concurrent rendering.
+
+<LocalToLiftedIllustration />
 
 ## Hooks
 
@@ -17,77 +19,54 @@ import {
 } from "@re-reduced/react";
 ```
 
-- **`useContainer(def, opts?)`** — creates a Store once for the component and
-  disposes it on unmount. `opts.interpreters` registers effect interpreters;
-  `opts.init` shallow-merges initial state at construction. StrictMode-safe.
-- **`useSelect(store, selector, equals?)`** — subscribes via `useSyncExternalStore` to a
-  computed selector; re-renders only when the selected value changes. A selector
-  that returns an object needs `equals`, for example `shallow` from
-  `@re-reduced/core`, to keep the bail-out. This argument exists in the React adapter only. In
-  Preact, a signal read subscribes the component, so Preact re-renders before
-  `equals` can run.
-- **`useWatch(store, selector, effect)`** — runs an effect when a derived slice
-  changes.
-- **`createContainerContext(def, opts?)`** — returns `{ Provider, use }` to lift
-  a Store to a subtree; reads still bail out via signals.
-
-### `useStoreValues` and the context hooks
-
-`useStoreValues(store)` returns a proxy over state and derived values. Reading a
-key subscribes the component to that key only:
+- **`useContainer(def, opts?)`** — instantiates a Store scoped to the component
+  and disposes it on unmount. `opts.init` shallow-merges initial state once at
+  construction; `opts.interpreters` registers effect interpreters. StrictMode-safe.
+- **`useSelect(store, selector, equals?)`** — subscribes via
+  `useSyncExternalStore` to a computed slice and re-renders only when the
+  returned value changes. If a selector returns a new object or array, pass
+  `equals` (such as `shallow` from `@re-reduced/core`) to preserve the bail-out.
+  *(Note: `equals` is React-only; Preact tracks signal reads directly before an
+  equality check can run.)*
+- **`useWatch(store, selector, effect)`** — runs `effect` whenever the selected
+  slice changes. The effect may return a cleanup function.
+- **`useStoreValues(store)`** — returns a proxy over state and derived values;
+  accessing a key subscribes the component to that key only:
 
 ```tsx
-const { count } = useStoreValues(store); // re-renders when `count` changes
+const { count } = useStoreValues(store); // re-renders only when `count` changes
 ```
 
-The subscription lasts as long as the component. A key stays subscribed after
-the render that first read it. This includes a read inside an event handler,
-for example `values.items` in an `onClick`. To read a value in a handler without
-subscribing, use `store.get("items")`.
+<Callout type="warn">
+  A key accessed through `useStoreValues` stays subscribed for the lifetime of
+  the component — including reads inside event handlers. To read a value in an
+  `onClick` without subscribing, call `store.get("items")` instead.
+</Callout>
 
-`createContainerContext(def, opts?)` returns these:
+## Lifting a Store to a subtree
 
-- `Provider` creates the Store. `<Provider init={{ … }}>` overrides `opts.init`.
-- `use()` returns the raw Store.
-- `useContainer()` returns values and actions in one object, so you can write
-  `const { count, increment } = Counter.useContainer()`. Destructure it. Do not
-  spread it.
-- `useSelect(selector, equals?)` and `useActions()` work like the plain hooks,
-  and they read the Store from the nearest Provider.
+`createContainerContext(def, opts?)` creates a typed context for sharing one
+Store across a subtree while keeping fine-grained signal subscriptions:
 
-`useWatch(store, selector, effect)` runs `effect` when the selected value
-changes. The effect can return a cleanup function.
+- **`Provider`** — creates and owns the Store. `<Provider init={{ … }}>`
+  overrides `opts.init`.
+- **`use()`** — returns the raw Store instance.
+- **`useContainer()`** — returns tracked values and actions in one object so you
+  can write `const { count, increment } = Counter.useContainer()`. Destructure
+  only the keys you need; avoid spreading it.
+- **`useSelect(selector, equals?)`** and **`useActions()`** — read from the
+  nearest `Provider` without threading `store` manually.
 
-### Use outside React
+## Initial state
 
-A Store does not need a renderer. Use `createContainer` from
-`@re-reduced/core` in scripts, workers and tests:
+`init` shallow-merges over the definition's `state` once when the Store is
+created. Use it for runtime-only values such as stored preferences or
+server-rendered props. To update state after mount, dispatch an action.
 
-```ts
-import { createContainer } from "@re-reduced/core";
+## Bridging server data
 
-const store = createContainer(counter, { init: { count: 5 } });
-const off = store.onAction((name, payload) => console.log(name, payload));
-store.actions.increment();
-const unsubscribe = store.select((s) => s.count.value).subscribe(console.log);
-unsubscribe();
-off();
-store.destroy();
-```
-
-You must call `destroy()` when you finish. It aborts in-flight work and clears
-the listeners.
-
-### Initial state
-
-`init` shallow-merges over the `state` in the definition when the Store is
-created. It is read once. Use it for values that you only know at runtime, such
-as a stored preference or server data.
-
-## Server data
-
-Keep server state in your query library; bridge fetches via the query
-interpreter only when they participate in a transition.
+Keep server lists and caches in your query library; connect a `query`
+interpreter only when fetched data participates in a container transition:
 
 ```tsx
 import { makeQueryInterpreter } from "@re-reduced/adapter-kit";
@@ -101,9 +80,29 @@ function useTodos() {
 }
 ```
 
-## Concurrency
+## Using a Store outside React
 
-`useSelect` is tearing-safe under transitions (it's `useSyncExternalStore`), and
-the Store is independent of React's render lifecycle, so it stays alive and
-functional across Suspense boundaries. A full runnable app lives in
-`examples/react-todo`.
+Stores don't require React. Instantiate them directly with `createContainer` in
+scripts, Web Workers, or tests, and call `store.destroy()` when done to abort
+in-flight effects and clear listeners:
+
+```ts
+import { createContainer } from "@re-reduced/core";
+
+const store = createContainer(counter, { init: { count: 5 } });
+const off = store.onAction((name, payload) => console.log(name, payload));
+
+store.actions.increment();
+
+const unsubscribe = store.select((s) => s.count.value).subscribe(console.log);
+unsubscribe();
+off();
+store.destroy();
+```
+
+## Concurrency & Suspense
+
+Because `useSelect` is backed by `useSyncExternalStore` and the Store lives
+outside React's render phase, reads stay tearing-safe under `startTransition`
+and Stores remain intact across Suspense boundaries. See a complete runnable app
+in [`examples/react-todo`](https://github.com/alanrsoares/re-reduced/tree/main/examples/react-todo).

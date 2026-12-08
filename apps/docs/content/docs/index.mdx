@@ -1,21 +1,31 @@
 ---
-title: re-reduced
-description: A typed, functional, signal-backed state-machine + effect container for component-scoped logic.
+title: Introduction
+description: Signal-backed state and effect containers for component-scoped logic in React and Preact.
 ---
 
-**re-reduced** is a tiny, type-first state container for React and Preact. It owns
-your component's **state transitions** and **effect intent** — and delegates
-server state to your data layer (TanStack Query, etc.) through adapters.
+**re-reduced** is a typed, signal-backed state and effect container for
+component-scoped logic in React and Preact.
 
-- **Signal-backed, fine-grained.** State lives in per-field signals. A component
-  re-renders only when the slice it reads actually changes — no selector
-  discipline required.
-- **Typed to the bone.** Action payloads, derivations, and effect interpreters
-  are fully inferred, with zero `any` in your app code.
-- **Effects as data.** Side-effects are declared as intents and interpreted by
-  the renderer adapter, so the core stays pure and unit-testable.
-- **Multi-renderer.** The same container definition runs under React and Preact;
-  the renderer binding is the only thing that differs.
+Reach for it when a component outgrows `useReducer` and `useEffect`, doesn't
+belong in a global store, and shouldn't fight your server-state cache. A
+**Container Definition** owns your transitions, derivations, and effect
+*intent* — and delegates server state to your data layer (such as TanStack
+Query) through interpreters.
+
+## Design principles
+
+- **Per-field signals, structural bail-out.** Every top-level state key lives in
+  its own signal. Actions return only the keys they change, and components
+  re-render only when the slice they read actually updates.
+- **Zero-`any` inference.** State, action payloads, derivations, and the
+  effect-intent union are inferred from a single `defineContainer` call.
+  Forgetting an interpreter is a compile error.
+- **Effects as plain data.** Reactions emit declarative Effect Intents instead
+  of running I/O inline. Adapters execute them and feed results back as actions,
+  keeping your core pure and testable without a DOM.
+- **Local-first, liftable, portable.** Start scoped to one component with
+  `useContainer`, lift to a subtree with `createContainerContext`, and reuse the
+  exact same definition across React, Preact, and headless scripts.
 
 ```ts
 const counter = defineContainer("counter", {
@@ -24,20 +34,42 @@ const counter = defineContainer("counter", {
     increment: on((s) => ({ count: s.count + 1 })),
     add: on<number>((s, n) => ({ count: s.count + n })),
   }),
+  derive: ($) => ({
+    isEven: () => $.count.value % 2 === 0,
+  }),
 });
 
-// in a component
+// Inside a React or Preact component
 const store = useContainer(counter);
 const count = useSelect(store, (s) => s.count.value);
 store.actions.add(5);
 ```
 
+## Where to go next
+
 <Cards>
-  <Card title="Getting started" href="/docs/getting-started" />
-  <Card title="Core concepts" href="/docs/core-concepts" />
-  <Card title="Effects & intents" href="/docs/effects" />
-  <Card title="Migrating from v1" href="/docs/migration" />
+  <Card
+    title="Getting started"
+    description="Install an adapter and wire your first container in two minutes."
+    href="/docs/getting-started"
+  />
+  <Card
+    title="Core concepts"
+    description="Per-field signals, partial-return actions, derivations, and selectors."
+    href="/docs/core-concepts"
+  />
+  <Card
+    title="Effects & intents"
+    description="Declare side-effects as data and bridge them to TanStack Query, timers, or storage."
+    href="/docs/effects"
+  />
+  <Card
+    title="Render Inspector"
+    description="Watch Conway's Game of Life compare re-reduced against useReducer + Context live."
+    href="/docs/render-inspector"
+  />
 </Cards>
 
-> re-reduced v1 (the Redux/redux-saga helper) is frozen and still published as
-> `re-reduced@2`. v2 is a ground-up rewrite under the `@re-reduced/*` scope.
+> **Note on v1:** The original Redux / redux-saga helper (v1) is frozen and
+> remains published as `re-reduced@2`. v2 is a ground-up rewrite under the
+> `@re-reduced/*` scope — see [Migrating from v1](/docs/migration).
