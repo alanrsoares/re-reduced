@@ -25,324 +25,318 @@ function Figure({
  * while sibling signals and components stay untouched.
  */
 export function PerFieldSignalsIllustration() {
+  const accent = "#EF5C4C";
+  // Signal rows and subscriber rows share y-centers, so the hot path
+  // (action → $count → <CountBadge />) reads as one straight line.
+  const hot = 74;
+  const idle = [
+    { cy: 120, signal: "$draft", component: "<DraftInput />" },
+    { cy: 166, signal: "$filter", component: "<FilterTabs />" },
+  ] as const;
+
   return (
     <Figure caption="Partial returns write only changed signals — unrelated leaves bail out structurally.">
       <svg
-        viewBox="0 0 680 220"
+        viewBox="0 0 720 208"
         fill="none"
-        className="w-full max-w-[680px] text-fd-foreground"
+        className="w-full max-w-[720px] text-fd-foreground"
         role="img"
         aria-label="Action updates only the changed signal; only the subscribed component re-renders"
       >
-        {/* Action box */}
+        {/* ── Action ───────────────────────────────────── */}
         <rect
-          x="16"
-          y="74"
-          width="148"
-          height="72"
+          x="12"
+          y="32"
+          width="196"
+          height="84"
           rx="10"
-          stroke="#EF5C4C"
+          stroke={accent}
           strokeWidth="1.5"
-          fill="#EF5C4C"
+          fill={accent}
           fillOpacity="0.06"
         />
         <text
-          x="90"
-          y="98"
-          textAnchor="middle"
-          fill="#EF5C4C"
-          className="font-mono text-[11px] font-semibold"
+          x="26"
+          y="52"
+          fill="currentColor"
+          fillOpacity="0.45"
+          className="font-mono text-[9px] font-semibold tracking-[0.14em]"
+        >
+          ACTION
+        </text>
+        <text
+          x="26"
+          y={hot + 4}
+          fill={accent}
+          className="font-mono text-[11.5px] font-semibold"
         >
           store.actions.add(1)
         </text>
-        <line
-          x1="32"
-          y1="108"
-          x2="148"
-          y2="108"
-          stroke="#EF5C4C"
-          strokeOpacity="0.25"
-          strokeWidth="1"
-        />
-        <text
-          x="90"
-          y="128"
-          textAnchor="middle"
-          fill="currentColor"
-          fillOpacity="0.75"
-          className="font-mono text-[11px]"
-        >
-          {"=> { count: s.count + 1 }"}
+        <text x="26" y="100" className="font-mono text-[10.5px]">
+          <tspan fill="currentColor" fillOpacity="0.55">
+            {"=> { "}
+          </tspan>
+          <tspan fill={accent} fontWeight={600}>
+            count
+          </tspan>
+          <tspan fill="currentColor" fillOpacity="0.55">
+            {": s.count + 1 }"}
+          </tspan>
         </text>
 
-        {/* Arrow: Action -> Store */}
+        {/* Arrow: action → $count (crosses the store boundary) */}
         <path
-          d="M164 110 H218"
-          stroke="#EF5C4C"
+          d={`M208 ${hot} H277`}
+          stroke={accent}
           strokeWidth="1.5"
           strokeLinecap="round"
         />
         <path
-          d="M212 105 L218 110 L212 115"
-          stroke="#EF5C4C"
+          d={`M272 ${hot - 5} L277 ${hot} L272 ${hot + 5}`}
+          stroke={accent}
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <text
-          x="191"
-          y="99"
+          x="235"
+          y={hot - 8}
           textAnchor="middle"
           fill="currentColor"
-          fillOpacity="0.55"
+          fillOpacity="0.5"
           className="font-mono text-[9.5px]"
         >
           O(1)
         </text>
 
-        {/* Store container */}
+        {/* ── Store ────────────────────────────────────── */}
         <rect
-          x="224"
-          y="20"
-          width="184"
-          height="180"
+          x="262"
+          y="8"
+          width="200"
+          height="192"
           rx="12"
           stroke="currentColor"
-          strokeOpacity="0.35"
+          strokeOpacity="0.3"
           strokeWidth="1.5"
         />
         <text
-          x="316"
-          y="42"
-          textAnchor="middle"
+          x="278"
+          y="32"
           fill="currentColor"
           fillOpacity="0.7"
-          className="font-mono text-[10.5px] font-semibold tracking-wider"
+          className="font-mono text-[10px] font-semibold tracking-[0.14em]"
         >
-          STORE (PER-FIELD SIGNALS)
+          STORE
+        </text>
+        <text
+          x="446"
+          y="32"
+          textAnchor="end"
+          fill="currentColor"
+          fillOpacity="0.45"
+          className="font-sans text-[10px]"
+        >
+          per-field signals
         </text>
         <line
-          x1="240"
-          y1="52"
-          x2="392"
-          y2="52"
+          x1="278"
+          y1="44"
+          x2="446"
+          y2="44"
           stroke="currentColor"
-          strokeOpacity="0.14"
+          strokeOpacity="0.12"
           strokeWidth="1"
         />
 
-        {/* Signal 1: $count (changed) */}
+        {/* $count — written */}
         <rect
-          x="240"
-          y="64"
-          width="152"
-          height="34"
+          x="278"
+          y={hot - 18}
+          width="168"
+          height="36"
           rx="7"
-          stroke="#EF5C4C"
+          stroke={accent}
           strokeWidth="1.5"
-          fill="#EF5C4C"
+          fill={accent}
           fillOpacity="0.08"
         />
-        <circle cx="255" cy="81" r="3.5" fill="#EF5C4C" />
+        <circle cx="294" cy={hot} r="7" fill={accent} fillOpacity="0.18" />
+        <circle cx="294" cy={hot} r="3.5" fill={accent} />
         <text
-          x="266"
-          y="85"
+          x="306"
+          y={hot + 4}
           fill="currentColor"
           className="font-mono text-[11.5px] font-semibold"
         >
           $count
         </text>
         <text
-          x="380"
-          y="85"
+          x="434"
+          y={hot + 4}
           textAnchor="end"
-          fill="#EF5C4C"
+          fill={accent}
           className="font-mono text-[10.5px]"
         >
           write
         </text>
 
-        {/* Signal 2: $draft (unchanged) */}
-        <rect
-          x="240"
-          y="108"
-          width="152"
-          height="34"
-          rx="7"
-          stroke="currentColor"
-          strokeOpacity="0.22"
-          strokeWidth="1.25"
-        />
-        <circle
-          cx="255"
-          cy="125"
-          r="3"
-          stroke="currentColor"
-          strokeOpacity="0.4"
-          strokeWidth="1.25"
-        />
+        {/* $draft / $filter — untouched */}
+        {idle.map(({ cy, signal }) => (
+          <g key={signal}>
+            <rect
+              x="278"
+              y={cy - 18}
+              width="168"
+              height="36"
+              rx="7"
+              stroke="currentColor"
+              strokeOpacity="0.2"
+              strokeWidth="1.25"
+            />
+            <circle
+              cx="294"
+              cy={cy}
+              r="3"
+              stroke="currentColor"
+              strokeOpacity="0.4"
+              strokeWidth="1.25"
+            />
+            <text
+              x="306"
+              y={cy + 4}
+              fill="currentColor"
+              fillOpacity="0.55"
+              className="font-mono text-[11.5px]"
+            >
+              {signal}
+            </text>
+            <text
+              x="434"
+              y={cy + 4}
+              textAnchor="end"
+              fill="currentColor"
+              fillOpacity="0.4"
+              className="font-mono text-[10px]"
+            >
+              untouched
+            </text>
+          </g>
+        ))}
+
+        {/* ── Subscribers ──────────────────────────────── */}
         <text
-          x="266"
-          y="129"
+          x="504"
+          y="32"
           fill="currentColor"
-          fillOpacity="0.55"
-          className="font-mono text-[11.5px]"
+          fillOpacity="0.45"
+          className="font-mono text-[10px] font-semibold tracking-[0.14em]"
         >
-          $draft
-        </text>
-        <text
-          x="380"
-          y="129"
-          textAnchor="end"
-          fill="currentColor"
-          fillOpacity="0.4"
-          className="font-mono text-[10px]"
-        >
-          untouched
+          SUBSCRIBERS
         </text>
 
-        {/* Signal 3: $filter (unchanged) */}
-        <rect
-          x="240"
-          y="152"
-          width="152"
-          height="34"
-          rx="7"
-          stroke="currentColor"
-          strokeOpacity="0.22"
-          strokeWidth="1.25"
-        />
-        <circle
-          cx="255"
-          cy="169"
-          r="3"
-          stroke="currentColor"
-          strokeOpacity="0.4"
-          strokeWidth="1.25"
-        />
-        <text
-          x="266"
-          y="173"
-          fill="currentColor"
-          fillOpacity="0.55"
-          className="font-mono text-[11.5px]"
-        >
-          $filter
-        </text>
-        <text
-          x="380"
-          y="173"
-          textAnchor="end"
-          fill="currentColor"
-          fillOpacity="0.4"
-          className="font-mono text-[10px]"
-        >
-          untouched
-        </text>
-
-        {/* Connectors to components */}
+        {/* $count → <CountBadge /> */}
         <path
-          d="M392 81 H478"
-          stroke="#EF5C4C"
+          d={`M446 ${hot} H503`}
+          stroke={accent}
           strokeWidth="1.5"
           strokeLinecap="round"
         />
         <path
-          d="M472 76 L478 81 L472 86"
-          stroke="#EF5C4C"
+          d={`M498 ${hot - 5} L503 ${hot} L498 ${hot + 5}`}
+          stroke={accent}
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <path
-          d="M392 125 H478"
-          stroke="currentColor"
-          strokeOpacity="0.22"
-          strokeWidth="1.25"
-          strokeDasharray="4 4"
-          strokeLinecap="round"
-        />
-        <path
-          d="M392 169 H478"
-          stroke="currentColor"
-          strokeOpacity="0.22"
-          strokeWidth="1.25"
-          strokeDasharray="4 4"
-          strokeLinecap="round"
-        />
-
-        {/* Component 1: Re-renders */}
         <rect
-          x="484"
-          y="60"
-          width="180"
-          height="42"
+          x="504"
+          y={hot - 18}
+          width="204"
+          height="36"
           rx="9"
-          stroke="#EF5C4C"
+          stroke={accent}
           strokeWidth="1.5"
-          fill="#EF5C4C"
+          fill={accent}
           fillOpacity="0.06"
         />
         <text
-          x="498"
-          y="78"
+          x="518"
+          y={hot + 4}
           fill="currentColor"
           className="font-mono text-[11px] font-semibold"
         >
           &lt;CountBadge /&gt;
         </text>
+        <rect
+          x="626"
+          y={hot - 9}
+          width="70"
+          height="18"
+          rx="9"
+          fill={accent}
+          fillOpacity="0.14"
+        />
         <text
-          x="498"
-          y="93"
-          fill="#EF5C4C"
-          className="font-sans text-[10.5px] font-medium"
+          x="661"
+          y={hot + 3.5}
+          textAnchor="middle"
+          fill={accent}
+          className="font-sans text-[10px] font-medium"
         >
           re-renders
         </text>
 
-        {/* Component 2: Bails out */}
-        <rect
-          x="484"
-          y="108"
-          width="180"
-          height="34"
-          rx="9"
-          stroke="currentColor"
-          strokeOpacity="0.22"
-          strokeWidth="1.25"
-          strokeDasharray="4 3"
-        />
-        <text
-          x="498"
-          y="129"
-          fill="currentColor"
-          fillOpacity="0.5"
-          className="font-mono text-[11px]"
-        >
-          &lt;DraftInput /&gt; · bails out
-        </text>
-
-        {/* Component 3: Bails out */}
-        <rect
-          x="484"
-          y="152"
-          width="180"
-          height="34"
-          rx="9"
-          stroke="currentColor"
-          strokeOpacity="0.22"
-          strokeWidth="1.25"
-          strokeDasharray="4 3"
-        />
-        <text
-          x="498"
-          y="173"
-          fill="currentColor"
-          fillOpacity="0.5"
-          className="font-mono text-[11px]"
-        >
-          &lt;FilterTabs /&gt; · bails out
-        </text>
+        {/* Idle signals → bailed-out subscribers (stop tick = no propagation) */}
+        {idle.map(({ cy, component }) => (
+          <g key={component}>
+            <path
+              d={`M446 ${cy} H490`}
+              stroke="currentColor"
+              strokeOpacity="0.22"
+              strokeWidth="1.25"
+              strokeDasharray="3 4"
+              strokeLinecap="round"
+            />
+            <path
+              d={`M496 ${cy - 5} V${cy + 5}`}
+              stroke="currentColor"
+              strokeOpacity="0.35"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <rect
+              x="504"
+              y={cy - 18}
+              width="204"
+              height="36"
+              rx="9"
+              stroke="currentColor"
+              strokeOpacity="0.22"
+              strokeWidth="1.25"
+              strokeDasharray="4 3"
+            />
+            <text
+              x="518"
+              y={cy + 4}
+              fill="currentColor"
+              fillOpacity="0.55"
+              className="font-mono text-[11px]"
+            >
+              {component}
+            </text>
+            <text
+              x="694"
+              y={cy + 4}
+              textAnchor="end"
+              fill="currentColor"
+              fillOpacity="0.4"
+              className="font-sans text-[10px]"
+            >
+              bails out
+            </text>
+          </g>
+        ))}
       </svg>
     </Figure>
   );
@@ -357,9 +351,9 @@ export function EffectsLoopIllustration() {
   return (
     <Figure caption="Containers emit plain-data intents across the purity boundary; interpreters run I/O and feed results back as actions.">
       <svg
-        viewBox="0 0 680 236"
+        viewBox="0 0 720 236"
         fill="none"
-        className="w-full max-w-[680px] text-fd-foreground"
+        className="w-full max-w-[720px] text-fd-foreground"
         role="img"
         aria-label="Pure container emits effect intents to an interpreter, which executes I/O and dispatches result actions back"
       >
@@ -367,7 +361,7 @@ export function EffectsLoopIllustration() {
         <rect
           x="16"
           y="18"
-          width="302"
+          width="322"
           height="200"
           rx="12"
           stroke="currentColor"
@@ -434,7 +428,7 @@ export function EffectsLoopIllustration() {
         <rect
           x="186"
           y="58"
-          width="114"
+          width="134"
           height="42"
           rx="8"
           stroke="#EF5C4C"
@@ -443,7 +437,7 @@ export function EffectsLoopIllustration() {
           fillOpacity="0.06"
         />
         <text
-          x="243"
+          x="253"
           y="76"
           textAnchor="middle"
           fill="#EF5C4C"
@@ -452,7 +446,7 @@ export function EffectsLoopIllustration() {
           Reaction
         </text>
         <text
-          x="243"
+          x="253"
           y="91"
           textAnchor="middle"
           fill="currentColor"
@@ -466,7 +460,7 @@ export function EffectsLoopIllustration() {
         <rect
           x="34"
           y="152"
-          width="266"
+          width="286"
           height="44"
           rx="8"
           stroke="currentColor"
@@ -475,7 +469,7 @@ export function EffectsLoopIllustration() {
           strokeDasharray="4 3"
         />
         <text
-          x="167"
+          x="177"
           y="171"
           textAnchor="middle"
           fill="currentColor"
@@ -484,7 +478,7 @@ export function EffectsLoopIllustration() {
           actions.loaded(items)
         </text>
         <text
-          x="167"
+          x="177"
           y="186"
           textAnchor="middle"
           fill="currentColor"
@@ -512,11 +506,9 @@ export function EffectsLoopIllustration() {
         />
 
         {/* Purity boundary dashed line */}
-        <line
-          x1="348"
-          y1="14"
-          x2="348"
-          y2="222"
+        {/* Gap leaves room for the Intent label where data crosses. */}
+        <path
+          d="M368 14 V54 M368 88 V222"
           stroke="currentColor"
           strokeOpacity="0.25"
           strokeWidth="1.5"
@@ -525,9 +517,9 @@ export function EffectsLoopIllustration() {
 
         {/* Right zone: Adapter / Interpreters */}
         <rect
-          x="378"
+          x="398"
           y="18"
-          width="286"
+          width="306"
           height="200"
           rx="12"
           stroke="currentColor"
@@ -535,7 +527,7 @@ export function EffectsLoopIllustration() {
           strokeWidth="1.5"
         />
         <text
-          x="394"
+          x="414"
           y="40"
           fill="currentColor"
           fillOpacity="0.65"
@@ -546,9 +538,9 @@ export function EffectsLoopIllustration() {
 
         {/* Interpreter box */}
         <rect
-          x="396"
+          x="416"
           y="58"
-          width="250"
+          width="270"
           height="54"
           rx="8"
           stroke="#EF5C4C"
@@ -557,7 +549,7 @@ export function EffectsLoopIllustration() {
           fillOpacity="0.06"
         />
         <text
-          x="521"
+          x="551"
           y="78"
           textAnchor="middle"
           fill="#EF5C4C"
@@ -566,7 +558,7 @@ export function EffectsLoopIllustration() {
           interpreters[intent.kind]
         </text>
         <text
-          x="521"
+          x="551"
           y="96"
           textAnchor="middle"
           fill="currentColor"
@@ -578,9 +570,9 @@ export function EffectsLoopIllustration() {
 
         {/* AbortSignal pill */}
         <rect
-          x="396"
+          x="470"
           y="152"
-          width="250"
+          width="216"
           height="44"
           rx="8"
           stroke="currentColor"
@@ -588,7 +580,7 @@ export function EffectsLoopIllustration() {
           strokeWidth="1.25"
         />
         <text
-          x="521"
+          x="578"
           y="171"
           textAnchor="middle"
           fill="currentColor"
@@ -598,7 +590,7 @@ export function EffectsLoopIllustration() {
           AbortSignal + cleanup()
         </text>
         <text
-          x="521"
+          x="578"
           y="186"
           textAnchor="middle"
           fill="currentColor"
@@ -610,41 +602,31 @@ export function EffectsLoopIllustration() {
 
         {/* Top arrow: Reaction -> Interpreter (Intent data) */}
         <path
-          d="M300 79 H390"
+          d="M320 79 H410"
           stroke="#EF5C4C"
           strokeWidth="1.5"
           strokeLinecap="round"
         />
         <path
-          d="M385 74.5 L390.5 79 L385 83.5"
+          d="M405 74.5 L410.5 79 L405 83.5"
           stroke="#EF5C4C"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <rect
-          x="312"
-          y="53"
-          width="72"
-          height="19"
-          rx="9.5"
-          fill="var(--color-fd-card, #ffffff)"
-          stroke="#EF5C4C"
-          strokeWidth="1.2"
-        />
         <text
-          x="348"
-          y="66"
+          x="368"
+          y="71"
           textAnchor="middle"
           fill="#EF5C4C"
-          className="font-mono text-[9.5px] font-semibold"
+          className="font-mono text-[9.5px] font-semibold tracking-wider"
         >
-          Intent
+          INTENT
         </text>
 
         {/* Return arrow: Interpreter -> Re-entry action */}
         <path
-          d="M521 112 V134 H348 V174 H306"
+          d="M436 112 V166 Q436 174 428 174 H326"
           stroke="currentColor"
           strokeOpacity="0.55"
           strokeWidth="1.5"
@@ -652,7 +634,7 @@ export function EffectsLoopIllustration() {
           strokeLinejoin="round"
         />
         <path
-          d="M311 169.5 L305.5 174 L311 178.5"
+          d="M331 169.5 L325.5 174 L331 178.5"
           stroke="currentColor"
           strokeOpacity="0.55"
           strokeWidth="1.5"
@@ -671,17 +653,17 @@ export function MultiRendererIllustration() {
   return (
     <Figure caption="One framework-agnostic Container Definition runs unchanged across React, Preact, and headless runtimes.">
       <svg
-        viewBox="0 0 680 206"
+        viewBox="0 0 720 206"
         fill="none"
-        className="w-full max-w-[680px] text-fd-foreground"
+        className="w-full max-w-[720px] text-fd-foreground"
         role="img"
         aria-label="A single defineContainer core connects to React, Preact, and headless adapters"
       >
         {/* Left: Core Definition */}
         <rect
-          x="18"
+          x="14"
           y="46"
-          width="224"
+          width="244"
           height="114"
           rx="12"
           stroke="#EF5C4C"
@@ -690,7 +672,7 @@ export function MultiRendererIllustration() {
           fillOpacity="0.06"
         />
         <text
-          x="130"
+          x="136"
           y="74"
           textAnchor="middle"
           fill="#EF5C4C"
@@ -699,16 +681,16 @@ export function MultiRendererIllustration() {
           defineContainer(name, def)
         </text>
         <line
-          x1="36"
+          x1="32"
           y1="86"
-          x2="224"
+          x2="240"
           y2="86"
           stroke="#EF5C4C"
           strokeOpacity="0.25"
           strokeWidth="1"
         />
         <text
-          x="130"
+          x="136"
           y="108"
           textAnchor="middle"
           fill="currentColor"
@@ -718,7 +700,7 @@ export function MultiRendererIllustration() {
           state · actions · derive · effects
         </text>
         <text
-          x="130"
+          x="136"
           y="132"
           textAnchor="middle"
           fill="currentColor"
@@ -730,32 +712,32 @@ export function MultiRendererIllustration() {
 
         {/* Branching monoline paths */}
         <path
-          d="M242 103 H310 C334 103 334 42 362 42 H396"
+          d="M318 103 C342 103 342 42 366 42 H396"
           stroke="currentColor"
           strokeOpacity="0.45"
           strokeWidth="1.5"
           strokeLinecap="round"
         />
         <path
-          d="M242 103 H396"
+          d="M258 103 H396"
           stroke="#EF5C4C"
           strokeWidth="1.5"
           strokeLinecap="round"
         />
         <path
-          d="M242 103 H310 C334 103 334 164 362 164 H396"
+          d="M318 103 C342 103 342 164 366 164 H396"
           stroke="currentColor"
           strokeOpacity="0.45"
           strokeWidth="1.5"
           strokeLinecap="round"
         />
-        <circle cx="242" cy="103" r="3" fill="#EF5C4C" />
+        <circle cx="258" cy="103" r="3" fill="#EF5C4C" />
 
         {/* Right 1: React */}
         <rect
           x="402"
           y="18"
-          width="260"
+          width="300"
           height="48"
           rx="10"
           stroke="currentColor"
@@ -784,7 +766,7 @@ export function MultiRendererIllustration() {
         <rect
           x="402"
           y="79"
-          width="260"
+          width="300"
           height="48"
           rx="10"
           stroke="#EF5C4C"
@@ -814,7 +796,7 @@ export function MultiRendererIllustration() {
         <rect
           x="402"
           y="140"
-          width="260"
+          width="300"
           height="48"
           rx="10"
           stroke="currentColor"
