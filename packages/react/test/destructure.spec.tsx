@@ -218,6 +218,7 @@ describe("useContainer — lazy subscriptions", () => {
     expect(renders).toBe(off); // flag off: b not read, not subscribed
 
     act(() => api.toggleB());
+    expect(renders).toBe(off + 1); // starting to read b costs no extra render
     expect(getByTestId("out").textContent).toBe("1");
     const on = renders;
     act(() => api.bumpB());

@@ -111,7 +111,7 @@ describe("@re-reduced/react — concurrent features", () => {
     expect(screen.getByTestId("v").textContent).toBe("n=0");
 
     await act(async () => go()); // transition render suspends; old UI stays
-    act(() => api.inc());
+    await act(async () => api.inc());
     expect(screen.getByTestId("v").textContent).toBe("n=1");
 
     await act(async () => {
