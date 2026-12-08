@@ -159,8 +159,13 @@ export interface Store<S, R, D extends Record<string, () => unknown>> {
   onAction(
     listener: (name: keyof R & string, payload: unknown) => void,
   ): () => void;
+  /**
+   * A computed over `sel`. With `equals`, the signal keeps its previous value
+   * while the next one is equal, so it does not notify subscribers.
+   */
   select<T>(
     sel: (s: StateSignals<S>, d: DerivedSignals<D>) => T,
+    equals?: (a: T, b: T) => boolean,
   ): ReadSignal<T>;
   destroy(): void;
 }
@@ -283,10 +288,23 @@ export function createContainer<
       actionListeners.add(wrapped);
       return () => void actionListeners.delete(wrapped);
     },
-    select: (sel) =>
-      computed(() =>
-        sel($state as StateSignals<S>, $derived as DerivedSignals<D>),
-      ),
+    select: <T>(
+      sel: (s: StateSignals<S>, d: DerivedSignals<D>) => T,
+      equals?: (a: T, b: T) => boolean,
+    ) => {
+      let has = false;
+      let last: T;
+      return computed(() => {
+        const next = sel(
+          $state as StateSignals<S>,
+          $derived as DerivedSignals<D>,
+        );
+        if (has && equals?.(last, next)) return last;
+        has = true;
+        last = next;
+        return next;
+      });
+    },
     destroy: () => {
       if (destroyed) return; // idempotent
       destroyed = true;

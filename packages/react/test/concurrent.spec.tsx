@@ -7,7 +7,7 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { Suspense, use, useTransition } from "react";
+import { Suspense, use, useState, useTransition } from "react";
 import { createContainerContext, useSelect } from "../src";
 
 const counter = defineContainer("c", {
@@ -81,5 +81,42 @@ describe("@re-reduced/react — concurrent features", () => {
     expect(store?.getState().n).toBe(0);
     store?.actions.inc();
     expect(store?.getState().n).toBe(1);
+  });
+
+  it("a suspended transition render keeps the committed destructured subscription", async () => {
+    let resolve!: () => void;
+    const gate = new Promise<void>((r) => {
+      resolve = r;
+    });
+    let api!: ReturnType<typeof Ctx.useContainer>;
+    let go!: () => void;
+
+    function View() {
+      api = Ctx.useContainer();
+      const [pending, setPending] = useState(false);
+      const [, startTransition] = useTransition();
+      go = () => startTransition(() => setPending(true));
+      if (pending) use(gate); // suspends after useContainer, before reading `n`
+      const { n } = api;
+      return <span data-testid="v">n={n}</span>;
+    }
+
+    render(
+      <Ctx.Provider>
+        <Suspense fallback={<span>…</span>}>
+          <View />
+        </Suspense>
+      </Ctx.Provider>,
+    );
+    expect(screen.getByTestId("v").textContent).toBe("n=0");
+
+    await act(async () => go()); // transition render suspends; old UI stays
+    act(() => api.inc());
+    expect(screen.getByTestId("v").textContent).toBe("n=1");
+
+    await act(async () => {
+      resolve();
+      await gate;
+    });
   });
 });
