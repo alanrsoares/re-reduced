@@ -11,3 +11,26 @@ html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;
 }
+
+@keyframes rr-flow {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.rr-flow-line {
+  stroke-dasharray: 22 78;
+  stroke-dashoffset: 100;
+  animation: rr-flow var(--rr-flow-duration, 2.2s) linear infinite;
+  animation-delay: var(--rr-flow-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-flow-line {
+    animation: none;
+    display: none;
+  }
+}

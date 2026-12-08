@@ -90,6 +90,20 @@ assert renders with `@testing-library/{react,preact}` + happy-dom.
 
 ## Preact
 
-Same API from `@re-reduced/preact`; reading a selector value subscribes the
-component via `@preact/signals`, and `store.$state.x` can render directly in JSX
-for zero-VDOM updates. The container definition is identical across renderers.
+Same API from `@re-reduced/preact` (including `useSelect(store, selector, equals?)`),
+powered by `@re-reduced/signals` with zero extra signal dependencies. The
+container definition is identical across renderers.
+
+## Forms (`@re-reduced/form`)
+
+Use `defineFormContainer(name, { defaultValues, validators, onSubmit })` for
+typed form containers with Standard Schema v1 validation (Zod, Valibot, ArkType)
+or plain sync/async functions, array-field actions (`pushField`, `removeField`,
+`insertField`, `moveField`, `replaceField`), and optional extra `state`,
+`actions`, `derive`, and `effects`.
+
+- Bind in React/Preact with `useFormContainer`, `useField`, and `useArrayField`
+  from `@re-reduced/form/react` or `@re-reduced/form/preact`.
+- Test headlessly with `createFormStore(def)` from `@re-reduced/form`.
+- Optional `@onrails/result` interop lives in `@re-reduced/form/onrails`
+  (`withResultFields`, `toFieldResult`, `toFormResult`, `fromResultValidator`).

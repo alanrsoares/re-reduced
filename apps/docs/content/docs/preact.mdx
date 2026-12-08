@@ -1,12 +1,12 @@
 ---
 title: Preact
-description: The @re-reduced/preact adapter and native signal rendering.
+description: The @re-reduced/preact adapter and fine-grained signal hooks.
 ---
 
-`@re-reduced/preact` mirrors the React adapter API while binding through
-Preact's native signal integration (`@preact/signals`). Reading a selector's
-value during render subscribes the component fine-grainedly, and passing a
-signal directly into JSX updates its text node without a VDOM diff at all.
+`@re-reduced/preact` mirrors the React adapter API on top of
+`@re-reduced/signals`'s built-in push-pull engine — zero extra signal
+dependencies required. Each `useSelect` call subscribes fine-grainedly and
+re-renders the component only when the selected value changes.
 
 <MultiRendererIllustration />
 
@@ -22,8 +22,9 @@ import {
 ```
 
 The API matches `@re-reduced/react`: `useContainer` scopes a Store to the
-component, and `useSelect` returns the selected slice so the component
-re-renders only when that value changes.
+component, and `useSelect(store, selector, equals?)` subscribes to a computed
+slice so the component re-renders only when that value changes (with optional
+`equals`, such as `shallow` from `@re-reduced/core`, for object/array slices).
 
 ```tsx
 function Counter() {

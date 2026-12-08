@@ -26,8 +26,6 @@ import {
   `useSyncExternalStore` to a computed slice and re-renders only when the
   returned value changes. If a selector returns a new object or array, pass
   `equals` (such as `shallow` from `@re-reduced/core`) to preserve the bail-out.
-  *(Note: `equals` is React-only; Preact tracks signal reads directly before an
-  equality check can run.)*
 - **`useWatch(store, selector, effect)`** — runs `effect` whenever the selected
   slice changes. The effect may return a cleanup function.
 - **`useStoreValues(store)`** — returns a proxy over state and derived values;

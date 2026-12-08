@@ -1,0 +1,294 @@
+---
+title: Forms
+description: Typed form containers with Standard Schema validation, array fields, async intents, and React/Preact hooks.
+---
+
+`@re-reduced/form` ships `defineFormContainer` — a higher-order builder on top
+of `defineContainer` that produces a standard **Container Definition** with
+typed form state, Standard Schema v1 validation, array-field helpers, async
+validation and submission as Effect Intents, and thin React/Preact hooks.
+
+Because a form is an ordinary container, it composes cleanly with surrounding
+feature state (multi-step wizards, drawers, unsaved-changes guards), lifts with
+`createContainerContext`, and runs headlessly in unit tests.
+
+## Install
+
+<Tabs items={["React", "Preact", "Headless"]}>
+
+<Tab value="React">
+
+```bash
+bun add @re-reduced/form @re-reduced/react
+```
+
+</Tab>
+
+<Tab value="Preact">
+
+```bash
+bun add @re-reduced/form @re-reduced/preact
+```
+
+</Tab>
+
+<Tab value="Headless">
+
+```bash
+bun add @re-reduced/form @re-reduced/core
+```
+
+</Tab>
+
+</Tabs>
+
+## Define a form container
+
+Call `defineFormContainer(name, config)` with `defaultValues`, optional
+`validators`, and `onSubmit`. Every field name, value type, and array-field
+element type is inferred from `defaultValues`.
+
+```ts twoslash title="signup.form.ts"
+import { defineFormContainer } from "@re-reduced/form";
+
+export const signupForm = defineFormContainer("signup", {
+  defaultValues: {
+    email: "",
+    password: "",
+    tags: [] as string[],
+  },
+  validators: {
+    fields: {
+      email: {
+        onChange: (value) =>
+          value.includes("@") ? undefined : "Enter a valid email",
+        onBlurAsync: async (value, { signal }) => {
+          const res = await fetch(`/api/check-email?v=${value}`, { signal });
+          return res.ok ? undefined : "Email already taken";
+        },
+        onBlurAsyncDebounceMs: 250,
+      },
+      password: {
+        onSubmit: (value) =>
+          value.length >= 8 ? undefined : "At least 8 characters",
+      },
+    },
+  },
+  onSubmit: async (values, { signal }) => {
+    await fetch("/api/signup", {
+      method: "POST",
+      body: JSON.stringify(values),
+      signal,
+    });
+  },
+});
+```
+
+## Bind it in React or Preact
+
+Import the hooks from `@re-reduced/form/react` or `@re-reduced/form/preact`:
+
+- **`useFormContainer(def, opts?)`** — wraps `useContainer` and automatically
+  wires `createFormInterpreters()` for async validation and submission.
+- **`useField(store, name)`** — subscribes to a single field slice
+  (`{ name, value, error, touched, dirty, validating, onChange, onBlur, setError }`)
+  with `shallow` equality, so typing in one field never re-renders sibling
+  fields.
+- **`useArrayField(store, name)`** — subscribes to an array-typed field with
+  `{ name, items, error, touched, dirty, validating, push, remove, insert, move, replace, onBlur }`.
+
+```tsx title="SignupForm.tsx"
+import { useSelect } from "@re-reduced/react";
+import {
+  type FormStoreOf,
+  useArrayField,
+  useField,
+  useFormContainer,
+} from "@re-reduced/form/react";
+import { signupForm } from "./signup.form";
+
+type SignupStore = FormStoreOf<typeof signupForm>;
+
+export function SignupForm() {
+  const store = useFormContainer(signupForm);
+  const canSubmit = useSelect(store, (_s, d) => d.canSubmit.value);
+  const isSubmitting = useSelect(store, (s) => s.isSubmitting.value);
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        store.actions.submit();
+      }}
+    >
+      <EmailInput store={store} />
+      <TagsInput store={store} />
+      <button type="submit" disabled={!canSubmit || isSubmitting}>
+        {isSubmitting ? "Signing up…" : "Sign up"}
+      </button>
+    </form>
+  );
+}
+
+function EmailInput({ store }: { store: SignupStore }) {
+  const email = useField(store, "email");
+  return (
+    <label>
+      Email
+      <input
+        value={email.value}
+        onChange={(e) => email.onChange(e.target.value)}
+        onBlur={email.onBlur}
+      />
+      {email.touched && email.error && <span>{email.error}</span>}
+    </label>
+  );
+}
+```
+
+<Callout>
+  `FormStoreOf<typeof signupForm>` extracts the exact `Store` type from any
+  `defineFormContainer` definition so child field components stay strongly typed
+  without repeating generic parameters.
+</Callout>
+
+## Validation & Standard Schema v1
+
+Every form-level and field-level validator accepts either a plain function or
+any **Standard Schema v1** object (`~standard.validate`) — natively implemented
+by **Zod** (v3.24+ / v4), **Valibot**, and **ArkType** — with zero runtime
+dependency on any schema library.
+
+```ts
+import { z } from "zod";
+import { defineFormContainer } from "@re-reduced/form";
+
+const schema = z.object({
+  email: z.email("Invalid email"),
+  age: z.number().min(18, "Must be 18+"),
+});
+
+export const profileForm = defineFormContainer("profile", {
+  defaultValues: { email: "", age: 0 },
+  validators: {
+    onSubmit: schema,
+    fields: {
+      email: { onBlur: z.email("Invalid email") },
+    },
+  },
+});
+```
+
+Supported validation hooks:
+
+| Level | Hooks |
+| --- | --- |
+| Form (`validators.*`) | `onChange`, `onBlur`, `onSubmit`, `onChangeAsync`, `onBlurAsync`, `onSubmitAsync` |
+| Field (`validators.fields[k].*`) | `onChange`, `onBlur`, `onSubmit`, `onChangeAsync`, `onBlurAsync` |
+
+Async validators support `onChangeAsyncDebounceMs` and `onBlurAsyncDebounceMs`
+and receive an `AbortSignal` that aborts automatically when a newer validation
+starts or the Store is destroyed.
+
+## Array fields
+
+Any field whose `defaultValues` entry is an array is narrowed to
+`ArrayFieldKey<T>` and works with `useArrayField` and the built-in array
+actions (`pushField`, `removeField`, `insertField`, `moveField`,
+`replaceField`):
+
+```tsx
+function TagsInput({ store }: { store: SignupStore }) {
+  const tags = useArrayField(store, "tags");
+
+  return (
+    <div>
+      {tags.items.map((tag, i) => (
+        <span key={i}>
+          {tag}
+          <button type="button" onClick={() => tags.remove(i)}>
+            ×
+          </button>
+        </span>
+      ))}
+      <button type="button" onClick={() => tags.push("signals")}>
+        Add tag
+      </button>
+    </div>
+  );
+}
+```
+
+## Extending a form container
+
+Pass optional `state`, `actions`, `derive`, and `effects` to
+`defineFormContainer` to keep surrounding feature state (such as wizard steps
+or draft status) inside the same container:
+
+```ts twoslash
+import { defineFormContainer } from "@re-reduced/form";
+
+export const wizardForm = defineFormContainer("wizard", {
+  defaultValues: { name: "", plan: "free" as "free" | "pro" },
+  state: { step: 0 },
+  actions: (on) => ({
+    nextStep: on((s) => ({ step: s.step + 1 })),
+    prevStep: on((s) => ({ step: Math.max(0, s.step - 1) })),
+  }),
+  derive: ($) => ({
+    isLastStep: () => $.step.value === 1,
+  }),
+});
+```
+
+## Built-in state, actions, and derivations
+
+| Category | Keys |
+| --- | --- |
+| **State** | `values`, `initialValues`, `errors`, `formError`, `touched`, `dirty`, `validating`, `validatingForm`, `isSubmitting`, `submitCount`, `submitError` |
+| **Derived** | `isDirty`, `isTouched`, `isValidating`, `isValid`, `canSubmit` |
+| **Actions** | `setField`, `blurField`, `setValues`, `setFieldError`, `setErrors`, `setFormError`, `touchAll`, `validateField`, `validateForm`, `submit`, `reset`, `pushField`, `removeField`, `insertField`, `moveField`, `replaceField` |
+
+## Testing & headless usage
+
+Use `createFormStore(def, opts?)` outside React/Preact to instantiate a form
+Store with `createFormInterpreters()` already wired, or pass custom
+interpreters to intercept `formValidateAsync` and `formSubmit` intents:
+
+```ts twoslash
+import { createFormStore, defineFormContainer } from "@re-reduced/form";
+
+const loginForm = defineFormContainer("login", {
+  defaultValues: { email: "" },
+  validators: {
+    fields: {
+      email: {
+        onChange: (v) => (v.includes("@") ? undefined : "Invalid"),
+      },
+    },
+  },
+});
+
+const store = createFormStore(loginForm);
+store.actions.setField({ name: "email", value: "bad" });
+store.get("errors").email; // "Invalid"
+store.$derived.isValid.peek(); // false
+
+store.actions.setField({ name: "email", value: "ada@example.com" });
+store.$derived.canSubmit.peek(); // true
+store.destroy();
+```
+
+## `@onrails/result` interop
+
+If you use [`@onrails/result`](https://github.com/alanrsoares/onrails), import
+the optional `@re-reduced/form/onrails` entrypoint:
+
+- **`withResultFields(def, keys?)`** — decorates a form `ContainerDef` with
+  reference-stable `store.$derived.result` (`Result<T, FormResultError<T>>`)
+  and `store.$derived.<field>Result` (`Result<T[K], string>`) signals.
+- **`toFieldResult(field)`** / **`toFormResult(store)`** — lift a `useField` /
+  `useArrayField` binding or Store snapshot into a `Result`.
+- **`fromResultValidator`**, **`fromResultAsyncValidator`**,
+  **`fromFormResultValidator`**, **`fromFormResultAsyncValidator`** — adapt
+  `@onrails/result` validators into `defineFormContainer` validators.

@@ -1,4 +1,51 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+
+function FlowPath({
+  d,
+  stroke,
+  baseOpacity = 0.28,
+  pulseOpacity = 1,
+  strokeWidth = 1.5,
+  duration = "2.2s",
+  delay = "0s",
+}: {
+  d: string;
+  stroke: string;
+  baseOpacity?: number;
+  pulseOpacity?: number;
+  strokeWidth?: number;
+  duration?: string;
+  delay?: string;
+}) {
+  return (
+    <>
+      <path
+        d={d}
+        stroke={stroke}
+        strokeOpacity={baseOpacity}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d={d}
+        pathLength={100}
+        stroke={stroke}
+        strokeOpacity={pulseOpacity}
+        strokeWidth={strokeWidth + 0.35}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="rr-flow-line"
+        style={
+          {
+            "--rr-flow-duration": duration,
+            "--rr-flow-delay": delay,
+          } as CSSProperties
+        }
+      />
+    </>
+  );
+}
 
 function Figure({
   caption,
@@ -85,11 +132,11 @@ export function PerFieldSignalsIllustration() {
         </text>
 
         {/* Arrow: action → $count (crosses the store boundary) */}
-        <path
+        <FlowPath
           d={`M208 ${hot} H277`}
           stroke={accent}
-          strokeWidth="1.5"
-          strokeLinecap="round"
+          baseOpacity={0.35}
+          duration="1.8s"
         />
         <path
           d={`M272 ${hot - 5} L277 ${hot} L272 ${hot + 5}`}
@@ -236,11 +283,12 @@ export function PerFieldSignalsIllustration() {
         </text>
 
         {/* $count → <CountBadge /> */}
-        <path
+        <FlowPath
           d={`M446 ${hot} H503`}
           stroke={accent}
-          strokeWidth="1.5"
-          strokeLinecap="round"
+          baseOpacity={0.35}
+          duration="1.8s"
+          delay="0.55s"
         />
         <path
           d={`M498 ${hot - 5} L503 ${hot} L498 ${hot + 5}`}
@@ -409,12 +457,13 @@ export function EffectsLoopIllustration() {
           commit state
         </text>
 
-        <path
+        <FlowPath
           d="M146 79 H182"
           stroke="currentColor"
-          strokeOpacity="0.45"
-          strokeWidth="1.5"
-          strokeLinecap="round"
+          baseOpacity={0.25}
+          pulseOpacity={0.75}
+          duration="2.4s"
+          delay="0s"
         />
         <path
           d="M177 74.5 L182.5 79 L177 83.5"
@@ -489,12 +538,14 @@ export function EffectsLoopIllustration() {
         </text>
 
         {/* Arrow from re-entry up to Action */}
-        <path
+        <FlowPath
           d="M90 152 V106"
           stroke="currentColor"
-          strokeOpacity="0.45"
-          strokeWidth="1.4"
-          strokeLinecap="round"
+          baseOpacity={0.25}
+          pulseOpacity={0.75}
+          strokeWidth={1.4}
+          duration="2.4s"
+          delay="1.55s"
         />
         <path
           d="M85.5 111 L90 105.5 L94.5 111"
@@ -601,11 +652,12 @@ export function EffectsLoopIllustration() {
         </text>
 
         {/* Top arrow: Reaction -> Interpreter (Intent data) */}
-        <path
+        <FlowPath
           d="M320 79 H410"
           stroke="#EF5C4C"
-          strokeWidth="1.5"
-          strokeLinecap="round"
+          baseOpacity={0.35}
+          duration="2.4s"
+          delay="0.4s"
         />
         <path
           d="M405 74.5 L410.5 79 L405 83.5"
@@ -625,13 +677,13 @@ export function EffectsLoopIllustration() {
         </text>
 
         {/* Return arrow: Interpreter -> Re-entry action */}
-        <path
+        <FlowPath
           d="M436 112 V166 Q436 174 428 174 H326"
           stroke="currentColor"
-          strokeOpacity="0.55"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          baseOpacity={0.25}
+          pulseOpacity={0.8}
+          duration="2.4s"
+          delay="0.95s"
         />
         <path
           d="M331 169.5 L325.5 174 L331 178.5"
@@ -711,25 +763,28 @@ export function MultiRendererIllustration() {
         </text>
 
         {/* Branching monoline paths */}
-        <path
+        <FlowPath
           d="M318 103 C342 103 342 42 366 42 H396"
           stroke="currentColor"
-          strokeOpacity="0.45"
-          strokeWidth="1.5"
-          strokeLinecap="round"
+          baseOpacity={0.25}
+          pulseOpacity={0.75}
+          duration="2.2s"
+          delay="0.45s"
         />
-        <path
+        <FlowPath
           d="M258 103 H396"
           stroke="#EF5C4C"
-          strokeWidth="1.5"
-          strokeLinecap="round"
+          baseOpacity={0.35}
+          duration="2.2s"
+          delay="0s"
         />
-        <path
+        <FlowPath
           d="M318 103 C342 103 342 164 366 164 H396"
           stroke="currentColor"
-          strokeOpacity="0.45"
-          strokeWidth="1.5"
-          strokeLinecap="round"
+          baseOpacity={0.25}
+          pulseOpacity={0.75}
+          duration="2.2s"
+          delay="0.45s"
         />
         <circle cx="258" cy="103" r="3" fill="#EF5C4C" />
 
@@ -789,7 +844,7 @@ export function MultiRendererIllustration() {
           fillOpacity="0.65"
           className="font-mono text-[10px]"
         >
-          native @preact/signals · fine-grained
+          fine-grained hooks · zero extra deps
         </text>
 
         {/* Right 3: Headless */}
@@ -912,11 +967,11 @@ export function LocalToLiftedIllustration() {
         </text>
 
         {/* Transition arrow */}
-        <path
+        <FlowPath
           d="M286 106 H342"
           stroke="#EF5C4C"
-          strokeWidth="1.5"
-          strokeLinecap="round"
+          baseOpacity={0.35}
+          duration="1.8s"
         />
         <path
           d="M336 101 L342 106 L336 111"
@@ -991,12 +1046,22 @@ export function LocalToLiftedIllustration() {
         </text>
 
         {/* Tree edges */}
-        <path
-          d="M509 96 V114 M436 114 H582 M436 114 V130 M582 114 V130"
+        <FlowPath
+          d="M509 96 V114 H436 V130"
           stroke="currentColor"
-          strokeOpacity="0.38"
-          strokeWidth="1.4"
-          strokeLinecap="round"
+          baseOpacity={0.25}
+          pulseOpacity={0.7}
+          strokeWidth={1.4}
+          duration="2.2s"
+          delay="0.3s"
+        />
+        <FlowPath
+          d="M509 96 V114 H582 V130"
+          stroke="#EF5C4C"
+          baseOpacity={0.32}
+          strokeWidth={1.4}
+          duration="2.2s"
+          delay="0s"
         />
 
         {/* Leaf A */}

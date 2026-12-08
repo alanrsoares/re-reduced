@@ -21,5 +21,9 @@ export const twoslashCompilerOptions = {
     "@re-reduced/preact": ["packages/preact/src/index.ts"],
     "@re-reduced/signals": ["packages/signals/src/index.ts"],
     "@re-reduced/adapter-kit": ["packages/adapter-kit/src/index.ts"],
+    "@re-reduced/form": ["packages/form/src/index.ts"],
+    "@re-reduced/form/react": ["packages/form/src/react.ts"],
+    "@re-reduced/form/preact": ["packages/form/src/preact.ts"],
+    "@re-reduced/form/onrails": ["packages/form/src/onrails.ts"],
   },
 };

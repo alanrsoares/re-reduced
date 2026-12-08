@@ -8,6 +8,7 @@
     "testing",
     "react",
     "preact",
+    "forms",
     "examples",
     "benchmarks",
     "render-inspector",
