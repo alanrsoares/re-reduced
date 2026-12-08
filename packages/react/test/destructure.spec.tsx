@@ -113,7 +113,7 @@ describe("useContainer — reads outside render", () => {
   });
   const PairCtx = createContainerContext(pair);
 
-  it("a key read only in a handler stops subscribing after one render", () => {
+  it("a key read only in a handler never subscribes", () => {
     let renders = 0;
     let api!: ReturnType<typeof PairCtx.useContainer>;
     function Reader() {
@@ -129,13 +129,104 @@ describe("useContainer — reads outside render", () => {
     );
 
     act(() => api.bumpB());
-    const untracked = renders;
-    expect(api.b).toBe(1); // handler-style read: now tracked until next render
+    const baseline = renders;
+    expect(api.b).toBe(1); // handler-style read: value is right, no subscription
 
     act(() => api.bumpB());
-    expect(renders).toBe(untracked + 1); // one extra render, then dropped
+    expect(api.b).toBe(2);
+    expect(renders).toBe(baseline);
+  });
+});
 
+describe("useContainer — lazy subscriptions", () => {
+  it("an unread derived value does not recompute", () => {
+    let computes = 0;
+    const lazy = defineContainer("lazy", {
+      state: { a: 0, b: 0 },
+      actions: (on) => ({
+        bumpB: on((s) => ({ b: s.b + 1 })),
+      }),
+      derive: (s) => ({
+        twiceB: () => {
+          computes += 1;
+          return s.b.value * 2;
+        },
+      }),
+    });
+    const LazyCtx = createContainerContext(lazy);
+    let api!: ReturnType<typeof LazyCtx.useContainer>;
+
+    function OnlyA() {
+      api = LazyCtx.useContainer();
+      return <span>{api.a}</span>;
+    }
+    function ReadsTwiceB() {
+      const { twiceB } = LazyCtx.useContainer();
+      return <em>{twiceB}</em>;
+    }
+
+    const first = render(
+      <LazyCtx.Provider>
+        <OnlyA />
+      </LazyCtx.Provider>,
+    );
+    const baseline = computes;
     act(() => api.bumpB());
-    expect(renders).toBe(untracked + 1);
+    act(() => api.bumpB());
+    expect(computes).toBe(baseline);
+    first.unmount();
+
+    const second = render(
+      <LazyCtx.Provider>
+        <OnlyA />
+        <ReadsTwiceB />
+      </LazyCtx.Provider>,
+    );
+    const before = computes;
+    act(() => api.bumpB());
+    expect(computes).toBeGreaterThan(before); // a reader keeps it hot
+    expect(second.container.querySelector("em")?.textContent).toBe("2");
+  });
+
+  it("subscriptions follow the keys read in each render", () => {
+    const pair = defineContainer("pair-follow", {
+      state: { a: 0, b: 0, showB: false },
+      actions: (on) => ({
+        bumpB: on((s) => ({ b: s.b + 1 })),
+        toggleB: on((s) => ({ showB: !s.showB })),
+      }),
+    });
+    const FollowCtx = createContainerContext(pair);
+    let renders = 0;
+    let api!: ReturnType<typeof FollowCtx.useContainer>;
+
+    function Reader() {
+      api = FollowCtx.useContainer();
+      const { showB } = api;
+      const b = showB ? api.b : "-";
+      renders += 1;
+      return <span data-testid="out">{b}</span>;
+    }
+    const { getByTestId } = render(
+      <FollowCtx.Provider>
+        <Reader />
+      </FollowCtx.Provider>,
+    );
+
+    const off = renders;
+    act(() => api.bumpB());
+    expect(renders).toBe(off); // flag off: b not read, not subscribed
+
+    act(() => api.toggleB());
+    expect(getByTestId("out").textContent).toBe("1");
+    const on = renders;
+    act(() => api.bumpB());
+    expect(renders).toBe(on + 1); // flag on: b read, subscribed
+    expect(getByTestId("out").textContent).toBe("2");
+
+    act(() => api.toggleB());
+    const off2 = renders;
+    act(() => api.bumpB());
+    expect(renders).toBe(off2); // flag off again: dropped
   });
 });
