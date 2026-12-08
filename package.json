@@ -17,6 +17,7 @@
     "typecheck": "bun run --filter '*' typecheck",
     "test": "bun test",
     "build": "bun run --filter './packages/*' build",
+    "docs": "bun run --filter @re-reduced/docs dev",
     "check": "bun run lint && bun run typecheck && bun test",
     "changeset": "changeset",
     "version": "changeset version",
