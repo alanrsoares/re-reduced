@@ -1,5 +1,11 @@
 # @re-reduced/react
 
+## 0.4.2
+
+### Patch Changes
+
+- d70a493: `useContainer()` / `useStoreValues` now subscribe only to the keys a component rendered, so unread derived values stay lazy, and reads in event handlers no longer cause a re-render.
+
 ## 0.4.1
 
 ### Patch Changes
