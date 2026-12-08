@@ -10,17 +10,12 @@ import {
 } from "@re-reduced/core";
 import {
   useEffect,
-  useLayoutEffect,
   useMemo,
   useReducer,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
-
-// React 18 warns on useLayoutEffect during SSR; nothing to publish there anyway.
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export interface UseContainerOptions<S, R, I extends { kind: string }> {
   interpreters?: Interpreters<I, Actions<R>>;
@@ -125,17 +120,17 @@ interface ValueSource {
  * only when `a` changes (same discipline as a primitive `useSelect`).
  *
  * Destructure the keys you read; do NOT spread or `Object.keys` the result —
- * that touches every field and subscribes to all of them. In event handlers,
- * prefer `store.get(key)`: a handler read costs at most one extra render.
+ * that touches every field and subscribes to all of them. Reads in event
+ * handlers are free and never subscribe; `store.get(key)` works there too.
  */
 export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
   store: Store<S, R, D>,
 ): S & DerivedValues<D> {
   // Each render records its reads (key → value seen) in a fresh map; only a
-  // committed render publishes it as `tracked`. A render that suspends or is
-  // discarded never touches the live subscription. After commit, `reads` and
-  // `tracked` are the same map, so a handler read stays tracked until the next
-  // render, then drops out.
+  // committed render publishes it as `tracked`, and only `tracked` keys hold a
+  // store subscription. A render that suspends or is discarded never touches
+  // the live subscription. After commit `reads` points at a throwaway map, so
+  // handler reads never subscribe.
   const rendered = new Map<string, unknown>();
   const reads = useRef(rendered);
   reads.current = rendered;
@@ -149,23 +144,53 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
     [store],
   );
 
-  const subscribe = useMemo(
-    () => (onChange: () => void) => {
-      const unsubs = Object.keys(sources).map((k) =>
-        sources[k].subscribe(() => {
-          if (tracked.current.has(k)) onChange(); // gate: only tracked keys wake us
-        }),
-      );
-      return () => {
-        for (const u of unsubs) u();
+  const sub = useRef<{
+    sources: Record<string, ValueSource>;
+    notify: () => void;
+    live: Map<string, () => void>;
+  } | null>(null);
+
+  // `sync` makes the live per-key subscriptions match `tracked`; `subscribe`
+  // opens the subscription set that `sync` then maintains across renders.
+  const { subscribe, sync } = useMemo(() => {
+    const sync = () => {
+      const s = sub.current;
+      // Between a store swap and useSyncExternalStore resubscribing, `s` still
+      // belongs to the old sources.
+      if (!s || s.sources !== sources) return;
+      for (const k of tracked.current.keys()) {
+        if (!s.live.has(k))
+          s.live.set(
+            k,
+            sources[k].subscribe(() => s.notify()),
+          );
+      }
+      for (const [k, unsub] of s.live) {
+        if (!tracked.current.has(k)) {
+          unsub();
+          s.live.delete(k);
+        }
+      }
+    };
+    const subscribe = (onChange: () => void) => {
+      const s = {
+        sources,
+        notify: onChange,
+        live: new Map<string, () => void>(),
       };
-    },
-    [sources],
-  );
+      sub.current = s;
+      sync();
+      return () => {
+        for (const unsub of s.live.values()) unsub();
+        s.live.clear();
+        if (sub.current === s) sub.current = null;
+      };
+    };
+    return { subscribe, sync };
+  }, [sources]);
 
   // Stable identity unless an *accessed* value changed → absorbs the spurious
-  // immediate-fire on subscribe and keeps useSyncExternalStore from re-rendering
-  // on untracked fields.
+  // immediate-fire on subscribe (the unchanged snapshot causes no re-render).
   const getSnapshot = useMemo(
     () => () => {
       let next: Record<string, unknown> | undefined;
@@ -184,16 +209,22 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
 
   useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
-  // Publish this render's reads on commit. Seed the snapshot with the values it
-  // rendered; if a newly read key moved between render and commit, re-render.
-  useIsomorphicLayoutEffect(() => {
+  // Publish this render's reads on commit, then sync subscriptions to them.
+  // This must be a passive effect declared AFTER useSyncExternalStore: uSES
+  // records the committed snapshot in its own passive effect, and a new
+  // subscription fires once immediately — before that, the fire would compare
+  // against a stale snapshot and cost an extra render. Seed before syncing for
+  // the same reason. If a newly read key moved since render, re-render.
+  useEffect(() => {
     tracked.current = rendered;
     let stale = false;
     for (const [k, v] of rendered) {
       snap.current[k] = v; // in place: a seed must not look like a change
       if (!Object.is(sources[k].peek(), v)) stale = true;
     }
+    sync();
     if (stale) rerender();
+    reads.current = new Map(); // post-commit (handler) reads never reach `tracked`
   });
 
   return useMemo(
