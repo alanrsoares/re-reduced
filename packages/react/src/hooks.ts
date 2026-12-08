@@ -74,10 +74,8 @@ export function useSelect<S, R, D extends Record<string, () => unknown>, T>(
   const equalsRef = useRef(equals);
   equalsRef.current = equals;
   // Stable subscribe/getSnapshot per store — uSES requires stable identities,
-  // else it re-subscribes every render (and preact's immediate-invoke on
-  // subscribe would register as a spurious store change → extra renders).
-  // With `equals`, the computed keeps its previous reference while the new
-  // value is equal, so it does not even notify the subscription.
+  // else it re-subscribes every render. With `equals`, the computed keeps its
+  // previous reference while the new value is equal, so it does not notify.
   const { subscribe, getSnapshot } = useMemo(() => {
     const sig = store.select(
       (s, d) => selectorRef.current(s, d),
@@ -189,8 +187,7 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
     return { subscribe, sync };
   }, [sources]);
 
-  // Stable identity unless an *accessed* value changed → absorbs the spurious
-  // immediate-fire on subscribe (the unchanged snapshot causes no re-render).
+  // Stable identity unless an *accessed* value changed.
   const getSnapshot = useMemo(
     () => () => {
       let next: Record<string, unknown> | undefined;

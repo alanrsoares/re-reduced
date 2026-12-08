@@ -15,13 +15,8 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 /** Models useSyncExternalStore: re-renders only when the selector snapshot changes. */
 function mountSelector<T>(sig: ReadSignal<T>) {
   let renders = 0;
-  let first = true;
   let current = sig.peek();
   const unmount = sig.subscribe((v) => {
-    if (first) {
-      first = false;
-      return;
-    }
     current = v;
     renders += 1;
   });

@@ -2,11 +2,11 @@
   "provenance": {
     "cpu": "Apple M3 Max",
     "cores": 16,
-    "runtime": "Bun 1.3.14",
+    "runtime": "Bun 1.4.5",
     "os": "darwin arm64",
-    "date": "2026-06-19",
+    "date": "2026-12-08",
     "versions": {
-      "@re-reduced/core": "0.1.0",
+      "@re-reduced/core": "0.4.1",
       "zustand": "5.0.14",
       "mitata": "1.0.34"
     }
@@ -14,69 +14,69 @@
   "throughput": [
     {
       "label": "plain reducer",
-      "ns": 2.4
+      "ns": 2.5
     },
     {
       "label": "re-reduced",
-      "ns": 33.5
+      "ns": 13.8
     },
     {
       "label": "zustand",
-      "ns": 56.5
+      "ns": 44.9
     }
   ],
   "scaling": [
     {
       "fields": 1,
-      "reReduced": 35.4,
-      "zustand": 45.4
+      "reReduced": 18.2,
+      "zustand": 38.5
     },
     {
       "fields": 4,
-      "reReduced": 37.1,
-      "zustand": 59.6
+      "reReduced": 23.2,
+      "zustand": 41.7
     },
     {
       "fields": 16,
-      "reReduced": 37.2,
-      "zustand": 139
+      "reReduced": 24.5,
+      "zustand": 50.5
     },
     {
       "fields": 64,
-      "reReduced": 35.5,
-      "zustand": 583
+      "reReduced": 22.4,
+      "zustand": 74.8
     }
   ],
   "derive": [
     {
       "work": 1,
-      "memoized": 11.1,
-      "recompute": 7.3
+      "memoized": 7.1,
+      "recompute": 7.7
     },
     {
       "work": 4,
-      "memoized": 12.3,
-      "recompute": 14.2
+      "memoized": 4,
+      "recompute": 6.9
     },
     {
       "work": 16,
-      "memoized": 11.8,
-      "recompute": 47.7
+      "memoized": 3.8,
+      "recompute": 28.2
     },
     {
       "work": 64,
-      "memoized": 11.8,
-      "recompute": 228
+      "memoized": 3.8,
+      "recompute": 99.1
     },
     {
       "work": 256,
-      "memoized": 11.8,
-      "recompute": 963
+      "memoized": 3.8,
+      "recompute": 361
     },
     {
       "work": 1024,
-      "memoized": 11.7,
-      "recompute": 3863
+      "memoized": 3.8,
+      "recompute": 1408
     }
   ]
 }

@@ -66,7 +66,6 @@
       "name": "@re-reduced/example-preact-todo",
       "version": "0.0.0",
       "dependencies": {
-        "@preact/signals": "^1.3.0",
         "@re-reduced/adapter-kit": "workspace:*",
         "@re-reduced/demos": "workspace:*",
         "@re-reduced/preact": "workspace:*",
@@ -173,7 +172,6 @@
       },
       "devDependencies": {
         "@onrails/result": "^0.5.1",
-        "@preact/signals": "^1.3.0",
         "@re-reduced/preact": "workspace:*",
         "@re-reduced/react": "workspace:*",
         "@testing-library/dom": "^10.4.0",
@@ -209,13 +207,11 @@
         "@re-reduced/core": "^0.4.1",
       },
       "devDependencies": {
-        "@preact/signals": "^1.3.0",
         "@testing-library/preact": "^3.2.4",
         "preact": "^10.24.0",
         "ts-expect": "^1.3.0",
       },
       "peerDependencies": {
-        "@preact/signals": ">=1.3.0",
         "preact": ">=10.11.0",
         "typescript": ">=6",
       },
@@ -245,9 +241,6 @@
     "packages/signals": {
       "name": "@re-reduced/signals",
       "version": "0.2.0",
-      "dependencies": {
-        "@preact/signals-core": "^1.14.3",
-      },
       "peerDependencies": {
         "typescript": ">=6",
       },
@@ -517,10 +510,6 @@
     "@pnpm/deps.graph-sequencer": ["@pnpm/deps.graph-sequencer@1100.0.1", "", {}, "sha512-pOr5+q1fLYKwFN3LAJuGZEnfXDcQ73zqgDHMtGy+K+uIoUqyY+6MeDCWFwfu+4EFuq76I5EPFofoNAI+Bmmq4A=="],
 
     "@preact/preset-vite": ["@preact/preset-vite@2.10.5", "", { "dependencies": { "@babel/plugin-transform-react-jsx": "^7.27.1", "@babel/plugin-transform-react-jsx-development": "^7.27.1", "@prefresh/vite": "^2.4.11", "@rollup/pluginutils": "^5.0.0", "babel-plugin-transform-hook-names": "^1.0.2", "debug": "^4.4.3", "magic-string": "^0.30.21", "picocolors": "^1.1.1", "vite-prerender-plugin": "^0.5.8", "zimmerframe": "^1.1.4" }, "peerDependencies": { "@babel/core": "7.x", "vite": "2.x || 3.x || 4.x || 5.x || 6.x || 7.x || 8.x" } }, "sha512-p0vJpxiVO7KWWazWny3LUZ+saXyZKWv6Ju0bYMWNJRp2YveufRPgSUB1C4MTqGJfz07EehMgfN+AJNwQy+w6Iw=="],
-
-    "@preact/signals": ["@preact/signals@1.3.4", "", { "dependencies": { "@preact/signals-core": "^1.7.0" }, "peerDependencies": { "preact": "10.x" } }, "sha512-TPMkStdT0QpSc8FpB63aOwXoSiZyIrPsP9Uj347KopdS6olZdAYeeird/5FZv/M1Yc1ge5qstub2o8VDbvkT4g=="],
-
-    "@preact/signals-core": ["@preact/signals-core@1.14.3", "", {}, "sha512-m0K3vnbSLC5rHs2ZVfeAMvBtT1zIyq4mxx5OlNncSgMj5Iz6W5Rn3kPrDxAC+iIKmiVe0lSl6U37t5ZkEWoVAw=="],
 
     "@prefresh/babel-plugin": ["@prefresh/babel-plugin@0.5.3", "", {}, "sha512-57LX2SHs4BX2s1IwCjNzTE2OJeEepRCNf1VTEpbNcUyHfMO68eeOWGDIt4ob9aYlW6PEWZ1SuwNikuoIXANDtQ=="],
 

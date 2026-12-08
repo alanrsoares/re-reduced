@@ -10,7 +10,6 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@preact/signals": "^1.3.0",
     "@re-reduced/adapter-kit": "workspace:*",
     "@re-reduced/demos": "workspace:*",
     "@re-reduced/preact": "workspace:*",
