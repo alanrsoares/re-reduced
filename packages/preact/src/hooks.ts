@@ -1,8 +1,3 @@
-// Importing @preact/signals activates Preact's signal tracking integration:
-// reading a signal's `.value` during render fine-grainedly subscribes the
-// component, and a signal rendered directly in JSX updates its text node with
-// no VDOM diff at all (ADR-0001 native fast path).
-import "@preact/signals";
 import {
   type ActionSpec,
   type Actions,
@@ -13,7 +8,7 @@ import {
   type StateSignals,
   type Store,
 } from "@re-reduced/core";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useReducer, useRef, useState } from "preact/hooks";
 
 export interface UseContainerOptions<S, R, I extends { kind: string }> {
   interpreters?: Interpreters<I, Actions<R>>;
@@ -36,9 +31,9 @@ export function useContainer<
 }
 
 /**
- * Read a derived slice. Returns the value; reading it during render subscribes
- * the component fine-grainedly via @preact/signals (only re-renders when this
- * value changes). For zero-VDOM updates, render `store.$state.x` directly in JSX.
+ * Subscribe to a derived slice. Backed by a stable `computed` selector:
+ * auto-tracks only the signals the selector reads, and the component re-renders
+ * only when that value changes (ADR-0002 bail-out).
  */
 export function useSelect<S, R, D extends Record<string, () => unknown>, T>(
   store: Store<S, R, D>,
@@ -49,8 +44,6 @@ export function useSelect<S, R, D extends Record<string, () => unknown>, T>(
   selectorRef.current = selector;
   const equalsRef = useRef(equals);
   equalsRef.current = equals;
-  // With `equals`, the computed keeps its previous reference while the new
-  // value is equal, so it does not notify and the component does not re-render.
   const sig = useMemo(
     () =>
       store.select(
@@ -59,7 +52,18 @@ export function useSelect<S, R, D extends Record<string, () => unknown>, T>(
       ),
     [store],
   );
-  return sig.value;
+  const value = sig.peek();
+  const valueRef = useRef(value);
+  valueRef.current = value;
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
+
+  useEffect(() => {
+    const unsub = sig.subscribe(() => rerender(undefined));
+    if (!Object.is(sig.peek(), valueRef.current)) rerender(undefined);
+    return unsub;
+  }, [sig]);
+
+  return value;
 }
 
 /** Run an effect when a derived slice changes. */

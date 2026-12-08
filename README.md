@@ -30,10 +30,10 @@ Reach for it when a feature outgrows `useReducer` and `useEffect`, doesn't belon
 
 ```bash
 # React
-bun add @re-reduced/react @preact/signals-core
+bun add @re-reduced/react
 
 # Preact
-bun add @re-reduced/preact @preact/signals-core @preact/signals
+bun add @re-reduced/preact
 ```
 
 ## Quick look
@@ -72,9 +72,9 @@ Explore the full guide at **[alanrsoares.github.io/re-reduced](https://alanrsoar
 | Package | Role |
 | --- | --- |
 | `@re-reduced/core` | Framework-agnostic Container Definitions, signal-backed Store, and built-in intents |
-| `@re-reduced/signals` | Swappable Signal Façade over `@preact/signals-core` |
+| `@re-reduced/signals` | Zero-dependency push-pull signal engine |
 | `@re-reduced/react` | React 18+ adapter (`useContainer`, `useSelect`, `useStoreValues`, `useWatch`, context) |
-| `@re-reduced/preact` | Preact adapter with native signal rendering |
+| `@re-reduced/preact` | Preact adapter (`useContainer`, `useSelect`, `useWatch`, context) |
 | `@re-reduced/adapter-kit` | Renderer-agnostic `query` and `mutate` effect interpreters (e.g. TanStack Query) |
 | `@re-reduced/form` | Typed form containers with Standard Schema (Zod) validation, React/Preact hooks, and `@onrails/result` interop |
 | `@re-reduced/biome-plugin` | Biome lint rules catching type-blind pitfalls like unstable selectors |

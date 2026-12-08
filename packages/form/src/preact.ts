@@ -81,16 +81,7 @@ export function useField<
   sliceRef.current = slice;
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   useEffect(() => {
-    let first = true;
-    const unsub = sig.subscribe((next) => {
-      // Absorb @preact/signals-core immediate-fire on subscribe if unchanged
-      if (first && Object.is(next, sliceRef.current)) {
-        first = false;
-        return;
-      }
-      first = false;
-      rerender(undefined);
-    });
+    const unsub = sig.subscribe(() => rerender(undefined));
     if (!Object.is(sig.peek(), sliceRef.current)) rerender(undefined);
     return unsub;
   }, [sig]);
@@ -173,15 +164,7 @@ export function useArrayField<
   sliceRef.current = slice;
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   useEffect(() => {
-    let first = true;
-    const unsub = sig.subscribe((next) => {
-      if (first && Object.is(next, sliceRef.current)) {
-        first = false;
-        return;
-      }
-      first = false;
-      rerender(undefined);
-    });
+    const unsub = sig.subscribe(() => rerender(undefined));
     if (!Object.is(sig.peek(), sliceRef.current)) rerender(undefined);
     return unsub;
   }, [sig]);
