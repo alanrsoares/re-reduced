@@ -6,8 +6,8 @@ import {
   type Store,
   shallow,
 } from "@re-reduced/core";
-import { useContainer, useSelect } from "@re-reduced/react";
-import { useCallback, useMemo, useRef } from "react";
+import { useContainer } from "@re-reduced/react";
+import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import type { CreateFormStoreOptions } from "./form";
 import { createFormInterpreters } from "./intents";
 import type { ArrayElement, ArrayFieldKey, FieldKey, FormState } from "./types";
@@ -84,17 +84,24 @@ export function useField<
   D extends Record<string, () => unknown>,
   K extends FieldKey<S["values"]>,
 >(store: Store<S, R, D>, name: K): FieldBinding<K, S["values"][K]> {
-  const slice = useSelect(
-    store,
-    (s) => ({
-      value: s.values.value[name] as S["values"][K],
-      error: s.errors.value[name],
-      touched: Boolean(s.touched.value[name]),
-      dirty: Boolean(s.dirty.value[name]),
-      validating: Boolean(s.validating.value[name]),
-    }),
-    shallow,
-  );
+  const { subscribe, getSnapshot } = useMemo(() => {
+    const sig = store.select(
+      (s) => ({
+        value: s.values.value[name] as S["values"][K],
+        error: s.errors.value[name],
+        touched: Boolean(s.touched.value[name]),
+        dirty: Boolean(s.dirty.value[name]),
+        validating: Boolean(s.validating.value[name]),
+      }),
+      shallow,
+    );
+    return {
+      subscribe: (onChange: () => void) => sig.subscribe(onChange),
+      getSnapshot: () => sig.peek(),
+    };
+  }, [store, name]);
+
+  const slice = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   const onChange = useCallback(
     (value: S["values"][K]) => {
@@ -155,17 +162,24 @@ export function useArrayField<
 ): ArrayFieldBinding<K, ArrayElement<S["values"][K]>> {
   type E = ArrayElement<S["values"][K]>;
 
-  const slice = useSelect(
-    store,
-    (s) => ({
-      items: (s.values.value[name] as ReadonlyArray<E>) ?? [],
-      error: s.errors.value[name],
-      touched: Boolean(s.touched.value[name]),
-      dirty: Boolean(s.dirty.value[name]),
-      validating: Boolean(s.validating.value[name]),
-    }),
-    shallow,
-  );
+  const { subscribe, getSnapshot } = useMemo(() => {
+    const sig = store.select(
+      (s) => ({
+        items: (s.values.value[name] as ReadonlyArray<E>) ?? [],
+        error: s.errors.value[name],
+        touched: Boolean(s.touched.value[name]),
+        dirty: Boolean(s.dirty.value[name]),
+        validating: Boolean(s.validating.value[name]),
+      }),
+      shallow,
+    );
+    return {
+      subscribe: (onChange: () => void) => sig.subscribe(onChange),
+      getSnapshot: () => sig.peek(),
+    };
+  }, [store, name]);
+
+  const slice = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   const push = useCallback(
     (value: E) => {

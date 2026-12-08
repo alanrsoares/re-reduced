@@ -42,6 +42,12 @@ import type {
   SetFieldPayload,
 } from "./types";
 
+const isAbortError = (err: unknown): boolean =>
+  err instanceof Error && err.name === "AbortError";
+
+const errorMessage = (err: unknown): string =>
+  err instanceof Error ? err.message : String(err);
+
 const setErrorKey = <T extends Record<string, unknown>>(
   prev: FieldErrors<T>,
   name: FieldKey<T>,
@@ -104,6 +110,25 @@ const validateFieldSync = <T extends Record<string, unknown>>(
   }
 
   return { errors: nextErrors, formError: nextFormError };
+};
+
+const getSyncFieldError = <T extends Record<string, unknown>>(
+  validators: FormValidatorsConfig<T> | undefined,
+  phase: "onChange" | "onBlur",
+  name: FieldKey<T>,
+  values: Readonly<T>,
+): string | undefined => {
+  const fv = validators?.fields?.[name]?.[phase];
+  if (fv) {
+    const err = runSyncFieldValidator(fv, values[name], values);
+    if (err !== undefined) return err;
+  }
+  const formV = validators?.[phase];
+  if (formV) {
+    const res = runSyncFormValidator(formV, values);
+    if (res.fieldErrors[name] !== undefined) return res.fieldErrors[name];
+  }
+  return undefined;
 };
 
 const validateAllSync = <T extends Record<string, unknown>>(
@@ -233,6 +258,7 @@ export function defineFormContainer<
     touched: {},
     dirty: {},
     validating: {},
+    validatingForm: false,
     isSubmitting: false,
     submitCount: 0,
     submitError: undefined,
@@ -282,7 +308,8 @@ export function defineFormContainer<
           let nextErrors: FieldErrors<T> = s.errors;
           let nextFormError: string | undefined = s.formError;
 
-          for (const key of Object.keys(partial) as Array<FieldKey<T>>) {
+          const changedKeys = Object.keys(partial) as Array<FieldKey<T>>;
+          for (const key of changedKeys) {
             nextDirty[key] = !Object.is(nextValues[key], s.initialValues[key]);
           }
 
@@ -292,17 +319,21 @@ export function defineFormContainer<
             nextFormError = res.formError;
           } else {
             nextFormError = undefined;
-            for (const key of Object.keys(partial) as Array<FieldKey<T>>) {
-              const fv = validators?.fields?.[key]?.onChange;
-              if (fv) {
-                nextErrors = setErrorKey(
-                  nextErrors,
-                  key,
-                  runSyncFieldValidator(fv, nextValues[key], nextValues),
-                );
-              } else if (nextErrors[key] !== undefined) {
-                nextErrors = setErrorKey(nextErrors, key, undefined);
+          }
+
+          for (const key of changedKeys) {
+            const fv = validators?.fields?.[key]?.onChange;
+            if (fv) {
+              const fieldErr = runSyncFieldValidator(
+                fv,
+                nextValues[key],
+                nextValues,
+              );
+              if (fieldErr !== undefined || !validators?.onChange) {
+                nextErrors = setErrorKey(nextErrors, key, fieldErr);
               }
+            } else if (!validators?.onChange && nextErrors[key] !== undefined) {
+              nextErrors = setErrorKey(nextErrors, key, undefined);
             }
           }
 
@@ -357,6 +388,13 @@ export function defineFormContainer<
           }
           return { validating: next } as Partial<S>;
         }),
+
+        _setFormValidating: on<boolean>(
+          (_s, validatingForm) =>
+            ({
+              validatingForm,
+            }) as Partial<S>,
+        ),
 
         touchAll: on((s) => {
           const nextTouched: FieldFlags<T> = {};
@@ -443,6 +481,7 @@ export function defineFormContainer<
             touched: {},
             dirty: {},
             validating: {},
+            validatingForm: false,
             isSubmitting: false,
             submitCount: 0,
             submitError: undefined,
@@ -523,12 +562,15 @@ export function defineFormContainer<
       const baseDerived: FormDerived = {
         isDirty: () => Object.values($.dirty.value).some(Boolean),
         isTouched: () => Object.values($.touched.value).some(Boolean),
-        isValidating: () => Object.values($.validating.value).some(Boolean),
+        isValidating: () =>
+          $.validatingForm.value ||
+          Object.values($.validating.value).some(Boolean),
         isValid: () =>
           $.formError.value === undefined &&
           Object.values($.errors.value).every((e) => e === undefined),
         canSubmit: () =>
           !$.isSubmitting.value &&
+          !$.validatingForm.value &&
           !Object.values($.validating.value).some(Boolean) &&
           $.formError.value === undefined &&
           Object.values($.errors.value).every((e) => e === undefined),
@@ -538,155 +580,275 @@ export function defineFormContainer<
     },
 
     effects: (fx) => {
-      // Per-store generation counter prevents stale async validations or
-      // submits from writing back after `reset()` is dispatched.
+      // Per-store counters prevent stale async validations or submits from
+      // writing back after `reset()` or subsequent value mutations.
       let generation = 0;
+      let valuesVersion = 0;
+      const fieldVersions = new Map<FieldKey<T>, number>();
+      const fieldTaskTokens = new Map<FieldKey<T>, number>();
+      const formTaskTokens = new Map<string, number>();
+      const activeFormTasks = new Set<string>();
+      const formAsyncOwnedFields = new Map<string, Set<FieldKey<T>>>();
+      let nextToken = 0;
 
       const formActionsOf = (actions: Actions<R>) =>
         actions as unknown as Actions<FormActions<T, S>>;
 
+      const bumpFields = (fields: ReadonlyArray<FieldKey<T>>) => {
+        valuesVersion += 1;
+        for (const f of fields) {
+          fieldVersions.set(f, (fieldVersions.get(f) ?? 0) + 1);
+        }
+      };
+
+      const scheduleFieldAsync = (
+        fieldName: FieldKey<T>,
+        phase: "onChange" | "onBlur",
+        ctx: {
+          get<K extends keyof S>(key: K): S[K];
+          readonly actions: Actions<R>;
+        },
+      ): FormIntent | undefined => {
+        const fieldCfg = validators?.fields?.[fieldName];
+        const validator =
+          phase === "onChange"
+            ? fieldCfg?.onChangeAsync
+            : fieldCfg?.onBlurAsync;
+        if (!validator) return undefined;
+
+        const debounceMs =
+          phase === "onChange"
+            ? fieldCfg?.onChangeAsyncDebounceMs
+            : fieldCfg?.onBlurAsyncDebounceMs;
+        const base = formActionsOf(ctx.actions);
+        const gen = generation;
+        const snapFieldVer = fieldVersions.get(fieldName) ?? 0;
+        const token = ++nextToken;
+        fieldTaskTokens.set(fieldName, token);
+
+        // Register pending immediately on schedule (even before debounce fires)
+        base.setFieldValidating({ name: fieldName, validating: true });
+
+        const clearIfCurrent = () => {
+          if (gen === generation && fieldTaskTokens.get(fieldName) === token) {
+            base.setFieldValidating({ name: fieldName, validating: false });
+          }
+        };
+
+        return formValidateAsync({
+          key: `field:${fieldName}`,
+          debounceMs,
+          onCancel: clearIfCurrent,
+          run: async (signal) => {
+            const isStale = () =>
+              signal.aborted ||
+              gen !== generation ||
+              (fieldVersions.get(fieldName) ?? 0) !== snapFieldVer;
+            if (isStale()) return;
+
+            try {
+              const values = ctx.get("values");
+              const asyncErr = await runAsyncFieldValidator(
+                validator,
+                values[fieldName],
+                values,
+                signal,
+              );
+              if (isStale()) return;
+              // Preserve any active synchronous error if async passes
+              const finalErr =
+                asyncErr ??
+                getSyncFieldError(
+                  validators,
+                  phase,
+                  fieldName,
+                  ctx.get("values"),
+                );
+              base.setFieldError({ name: fieldName, error: finalErr });
+            } catch (err) {
+              if (isStale() || isAbortError(err)) return;
+              base.setFieldError({
+                name: fieldName,
+                error: errorMessage(err),
+              });
+            } finally {
+              clearIfCurrent();
+            }
+          },
+        });
+      };
+
+      const scheduleFormAsync = (
+        phase: "onChange" | "onBlur",
+        ctx: {
+          get<K extends keyof S>(key: K): S[K];
+          readonly actions: Actions<R>;
+        },
+      ): FormIntent | undefined => {
+        const validator =
+          phase === "onChange"
+            ? validators?.onChangeAsync
+            : validators?.onBlurAsync;
+        if (!validator) return undefined;
+
+        const debounceMs =
+          phase === "onChange"
+            ? validators?.onChangeAsyncDebounceMs
+            : validators?.onBlurAsyncDebounceMs;
+        const taskKey = `form:${phase}`;
+        const base = formActionsOf(ctx.actions);
+        const gen = generation;
+        const snapValuesVer = valuesVersion;
+        const token = ++nextToken;
+        formTaskTokens.set(taskKey, token);
+        activeFormTasks.add(taskKey);
+        base._setFormValidating(true);
+
+        const clearIfCurrent = () => {
+          if (gen === generation && formTaskTokens.get(taskKey) === token) {
+            activeFormTasks.delete(taskKey);
+            if (activeFormTasks.size === 0) {
+              base._setFormValidating(false);
+            }
+          }
+        };
+
+        return formValidateAsync({
+          key: taskKey,
+          debounceMs,
+          onCancel: clearIfCurrent,
+          run: async (signal) => {
+            const isStale = () =>
+              signal.aborted ||
+              gen !== generation ||
+              valuesVersion !== snapValuesVer;
+            if (isStale()) return;
+
+            try {
+              const res = await runAsyncFormValidator(
+                validator,
+                ctx.get("values"),
+                signal,
+              );
+              if (isStale()) return;
+
+              // Replace only this form-level async validator's own error
+              // contribution, preserving unrelated field-level errors.
+              const prevOwned = formAsyncOwnedFields.get(taskKey) ?? new Set();
+              const nextErrors: FieldErrors<T> = { ...ctx.get("errors") };
+              for (const k of prevOwned) {
+                if (!Object.hasOwn(res.fieldErrors, k)) {
+                  const syncErr = getSyncFieldError(
+                    validators,
+                    phase,
+                    k,
+                    ctx.get("values"),
+                  );
+                  if (syncErr !== undefined) {
+                    nextErrors[k] = syncErr;
+                  } else {
+                    delete nextErrors[k];
+                  }
+                }
+              }
+              const nextOwned = new Set<FieldKey<T>>();
+              for (const k of Object.keys(res.fieldErrors) as Array<
+                FieldKey<T>
+              >) {
+                const msg = res.fieldErrors[k];
+                if (msg !== undefined) {
+                  nextErrors[k] = msg;
+                  nextOwned.add(k);
+                }
+              }
+              formAsyncOwnedFields.set(taskKey, nextOwned);
+
+              base.setErrors({
+                errors: nextErrors,
+                formError: res.formError,
+              });
+            } catch (err) {
+              if (isStale() || isAbortError(err)) return;
+              base.setFormError(errorMessage(err));
+            } finally {
+              clearIfCurrent();
+            }
+          },
+        });
+      };
+
+      const onValuesChanged = (
+        changedFields: ReadonlyArray<FieldKey<T>>,
+        ctx: {
+          get<K extends keyof S>(key: K): S[K];
+          readonly actions: Actions<R>;
+        },
+      ): FormIntent[] | undefined => {
+        bumpFields(changedFields);
+        const intents: FormIntent[] = [];
+        for (const f of changedFields) {
+          const fi = scheduleFieldAsync(f, "onChange", ctx);
+          if (fi) intents.push(fi);
+        }
+        const formIntent = scheduleFormAsync("onChange", ctx);
+        if (formIntent) intents.push(formIntent);
+        return intents.length > 0 ? intents : undefined;
+      };
+
       const baseReactions: Array<Reaction<S, Actions<R>, FormIntent>> = [
         fx.onAction<FormIntent>("reset", () => {
           generation += 1;
+          valuesVersion += 1;
+          fieldVersions.clear();
+          fieldTaskTokens.clear();
+          formTaskTokens.clear();
+          activeFormTasks.clear();
+          formAsyncOwnedFields.clear();
         }),
 
         fx.onAction<FormIntent>("setField", (rawPayload, ctx) => {
           const payload = rawPayload as SetFieldPayload<T>;
-          const fieldName = payload.name;
-          const fieldAsync = validators?.fields?.[fieldName]?.onChangeAsync;
-          const formAsync = validators?.onChangeAsync;
-          const intents: FormIntent[] = [];
-          const gen = generation;
-          const base = formActionsOf(ctx.actions);
+          return onValuesChanged([payload.name], ctx);
+        }),
 
-          if (fieldAsync) {
-            const debounceMs =
-              validators?.fields?.[fieldName]?.onChangeAsyncDebounceMs;
-            intents.push(
-              formValidateAsync({
-                key: `field:${fieldName}`,
-                debounceMs,
-                run: async (signal) => {
-                  if (signal.aborted || gen !== generation) return;
-                  base.setFieldValidating({
-                    name: fieldName,
-                    validating: true,
-                  });
-                  try {
-                    const values = ctx.get("values");
-                    const error = await runAsyncFieldValidator(
-                      fieldAsync,
-                      values[fieldName],
-                      values,
-                      signal,
-                    );
-                    if (signal.aborted || gen !== generation) return;
-                    base.setFieldError({ name: fieldName, error });
-                  } finally {
-                    if (!signal.aborted && gen === generation) {
-                      base.setFieldValidating({
-                        name: fieldName,
-                        validating: false,
-                      });
-                    }
-                  }
-                },
-              }),
-            );
-          }
+        fx.onAction<FormIntent>("setValues", (rawPartial, ctx) => {
+          const partial = rawPartial as Partial<T>;
+          const keys = Object.keys(partial) as Array<FieldKey<T>>;
+          return onValuesChanged(keys, ctx);
+        }),
 
-          if (formAsync) {
-            intents.push(
-              formValidateAsync({
-                key: "form:onChange",
-                debounceMs: validators?.onChangeAsyncDebounceMs,
-                run: async (signal) => {
-                  if (signal.aborted || gen !== generation) return;
-                  const res = await runAsyncFormValidator(
-                    formAsync,
-                    ctx.get("values"),
-                    signal,
-                  );
-                  if (signal.aborted || gen !== generation) return;
-                  base.setErrors({
-                    errors: res.fieldErrors,
-                    formError: res.formError,
-                  });
-                },
-              }),
-            );
-          }
+        fx.onAction<FormIntent>("pushField", (rawPayload, ctx) => {
+          const payload = rawPayload as PushFieldPayload<T>;
+          return onValuesChanged([payload.name], ctx);
+        }),
 
-          if (intents.length > 0) return intents;
-          return;
+        fx.onAction<FormIntent>("removeField", (rawPayload, ctx) => {
+          const payload = rawPayload as RemoveFieldPayload<T>;
+          return onValuesChanged([payload.name], ctx);
+        }),
+
+        fx.onAction<FormIntent>("insertField", (rawPayload, ctx) => {
+          const payload = rawPayload as InsertFieldPayload<T>;
+          return onValuesChanged([payload.name], ctx);
+        }),
+
+        fx.onAction<FormIntent>("moveField", (rawPayload, ctx) => {
+          const payload = rawPayload as MoveFieldPayload<T>;
+          return onValuesChanged([payload.name], ctx);
+        }),
+
+        fx.onAction<FormIntent>("replaceField", (rawPayload, ctx) => {
+          const payload = rawPayload as ReplaceFieldPayload<T>;
+          return onValuesChanged([payload.name], ctx);
         }),
 
         fx.onAction<FormIntent>("blurField", (rawName, ctx) => {
           const fieldName = rawName as FieldKey<T>;
-          const fieldAsync = validators?.fields?.[fieldName]?.onBlurAsync;
-          const formAsync = validators?.onBlurAsync;
           const intents: FormIntent[] = [];
-          const gen = generation;
-          const base = formActionsOf(ctx.actions);
-
-          if (fieldAsync) {
-            const debounceMs =
-              validators?.fields?.[fieldName]?.onBlurAsyncDebounceMs;
-            intents.push(
-              formValidateAsync({
-                key: `field:${fieldName}`,
-                debounceMs,
-                run: async (signal) => {
-                  if (signal.aborted || gen !== generation) return;
-                  base.setFieldValidating({
-                    name: fieldName,
-                    validating: true,
-                  });
-                  try {
-                    const values = ctx.get("values");
-                    const error = await runAsyncFieldValidator(
-                      fieldAsync,
-                      values[fieldName],
-                      values,
-                      signal,
-                    );
-                    if (signal.aborted || gen !== generation) return;
-                    base.setFieldError({ name: fieldName, error });
-                  } finally {
-                    if (!signal.aborted && gen === generation) {
-                      base.setFieldValidating({
-                        name: fieldName,
-                        validating: false,
-                      });
-                    }
-                  }
-                },
-              }),
-            );
-          }
-
-          if (formAsync) {
-            intents.push(
-              formValidateAsync({
-                key: "form:onBlur",
-                debounceMs: validators?.onBlurAsyncDebounceMs,
-                run: async (signal) => {
-                  if (signal.aborted || gen !== generation) return;
-                  const res = await runAsyncFormValidator(
-                    formAsync,
-                    ctx.get("values"),
-                    signal,
-                  );
-                  if (signal.aborted || gen !== generation) return;
-                  base.setErrors({
-                    errors: res.fieldErrors,
-                    formError: res.formError,
-                  });
-                },
-              }),
-            );
-          }
-
+          const fi = scheduleFieldAsync(fieldName, "onBlur", ctx);
+          if (fi) intents.push(fi);
+          const formIntent = scheduleFormAsync("onBlur", ctx);
+          if (formIntent) intents.push(formIntent);
           if (intents.length > 0) return intents;
           return;
         }),

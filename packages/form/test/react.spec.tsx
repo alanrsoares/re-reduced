@@ -139,4 +139,32 @@ describe("@re-reduced/form/react", () => {
     await new Promise((r) => setTimeout(r, 10));
     expect(submitted).toEqual([["signals"]]);
   });
+
+  it("refreshes useField when the name prop changes without a store update", () => {
+    const def = defineFormContainer("switch-field", {
+      defaultValues: { first: "Ada", second: "Grace" },
+    });
+
+    function FieldView({
+      store,
+      name,
+    }: {
+      store: FormStoreOf<typeof def>;
+      name: "first" | "second";
+    }) {
+      const field = useField(store, name);
+      return <span data-testid="val">{field.value}</span>;
+    }
+
+    function Wrapper({ active }: { active: "first" | "second" }) {
+      const store = useFormContainer(def);
+      return <FieldView store={store} name={active} />;
+    }
+
+    const { getByTestId, rerender } = render(<Wrapper active="first" />);
+    expect(getByTestId("val").textContent).toBe("Ada");
+
+    rerender(<Wrapper active="second" />);
+    expect(getByTestId("val").textContent).toBe("Grace");
+  });
 });

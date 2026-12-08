@@ -6,8 +6,14 @@ import {
   type Store,
   shallow,
 } from "@re-reduced/core";
-import { useContainer, useSelect } from "@re-reduced/preact";
-import { useCallback, useMemo, useRef } from "preact/hooks";
+import { useContainer } from "@re-reduced/preact";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+} from "preact/hooks";
 import type { CreateFormStoreOptions } from "./form";
 import { createFormInterpreters } from "./intents";
 import type { ArrayFieldBinding, FieldBinding } from "./react";
@@ -56,17 +62,38 @@ export function useField<
   D extends Record<string, () => unknown>,
   K extends FieldKey<S["values"]>,
 >(store: Store<S, R, D>, name: K): FieldBinding<K, S["values"][K]> {
-  const slice = useSelect(
-    store,
-    (s) => ({
-      value: s.values.value[name] as S["values"][K],
-      error: s.errors.value[name],
-      touched: Boolean(s.touched.value[name]),
-      dirty: Boolean(s.dirty.value[name]),
-      validating: Boolean(s.validating.value[name]),
-    }),
-    shallow,
+  const sig = useMemo(
+    () =>
+      store.select(
+        (s) => ({
+          value: s.values.value[name] as S["values"][K],
+          error: s.errors.value[name],
+          touched: Boolean(s.touched.value[name]),
+          dirty: Boolean(s.dirty.value[name]),
+          validating: Boolean(s.validating.value[name]),
+        }),
+        shallow,
+      ),
+    [store, name],
   );
+  const slice = sig.peek();
+  const sliceRef = useRef(slice);
+  sliceRef.current = slice;
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    let first = true;
+    const unsub = sig.subscribe((next) => {
+      // Absorb @preact/signals-core immediate-fire on subscribe if unchanged
+      if (first && Object.is(next, sliceRef.current)) {
+        first = false;
+        return;
+      }
+      first = false;
+      rerender(undefined);
+    });
+    if (!Object.is(sig.peek(), sliceRef.current)) rerender(undefined);
+    return unsub;
+  }, [sig]);
 
   const onChange = useCallback(
     (value: S["values"][K]) => {
@@ -127,17 +154,37 @@ export function useArrayField<
 ): ArrayFieldBinding<K, ArrayElement<S["values"][K]>> {
   type E = ArrayElement<S["values"][K]>;
 
-  const slice = useSelect(
-    store,
-    (s) => ({
-      items: (s.values.value[name] as ReadonlyArray<E>) ?? [],
-      error: s.errors.value[name],
-      touched: Boolean(s.touched.value[name]),
-      dirty: Boolean(s.dirty.value[name]),
-      validating: Boolean(s.validating.value[name]),
-    }),
-    shallow,
+  const sig = useMemo(
+    () =>
+      store.select(
+        (s) => ({
+          items: (s.values.value[name] as ReadonlyArray<E>) ?? [],
+          error: s.errors.value[name],
+          touched: Boolean(s.touched.value[name]),
+          dirty: Boolean(s.dirty.value[name]),
+          validating: Boolean(s.validating.value[name]),
+        }),
+        shallow,
+      ),
+    [store, name],
   );
+  const slice = sig.peek();
+  const sliceRef = useRef(slice);
+  sliceRef.current = slice;
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    let first = true;
+    const unsub = sig.subscribe((next) => {
+      if (first && Object.is(next, sliceRef.current)) {
+        first = false;
+        return;
+      }
+      first = false;
+      rerender(undefined);
+    });
+    if (!Object.is(sig.peek(), sliceRef.current)) rerender(undefined);
+    return unsub;
+  }, [sig]);
 
   const push = useCallback(
     (value: E) => {

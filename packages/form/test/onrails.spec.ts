@@ -187,4 +187,31 @@ describe("@re-reduced/form/onrails", () => {
     unsub();
     store.destroy();
   });
+
+  it("supports explicit field keys in withResultFields and prefers value over items in toFieldResult", () => {
+    const def = withResultFields(
+      defineFormContainer("optional-keys", {
+        defaultValues: { email: "a@b.com" } as {
+          email: string;
+          nickname?: string;
+        },
+      }),
+      ["email", "nickname"],
+    );
+
+    const store = createFormStore(def);
+    expect(store.$derived.nicknameResult.value._tag).toBe("Ok");
+    store.actions.setField({ name: "nickname", value: "ada" });
+    expect(store.$derived.nicknameResult.value.unwrapOr("")).toBe("ada");
+
+    // Overload order: value takes precedence when both value and items exist
+    const dual = toFieldResult({
+      value: "primary",
+      items: ["fallback"],
+      error: undefined,
+    } as { value: string; error: string | undefined });
+    expect(dual.unwrapOr("")).toBe("primary");
+
+    store.destroy();
+  });
 });
