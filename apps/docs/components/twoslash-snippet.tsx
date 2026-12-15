@@ -10,6 +10,8 @@ import { twoslashCompilerOptions } from "@/lib/twoslash";
  * source) with hover lenses — for use outside MDX, e.g. the landing page. The
  * input is the `twoslash` form from lib/snippets.generated.ts.
  */
+type HighlightComponents = NonNullable<Parameters<typeof highlight>[1]["components"]>;
+
 export async function TwoslashSnippet({
   code,
   lang = "ts",
@@ -43,9 +45,9 @@ export async function TwoslashSnippet({
           <Pre>{props.children}</Pre>
         </CodeBlock>
       ),
-      Popup,
-      PopupContent,
-      PopupTrigger,
+      // the twoslash transformer emits these as custom elements; hast's `Components`
+      // type only lists intrinsic tags, hence the cast.
+      ...({ Popup, PopupContent, PopupTrigger } as HighlightComponents),
     },
   });
 }

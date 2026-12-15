@@ -1,5 +1,4 @@
 import { resolve } from "node:path";
-import ts from "typescript";
 
 // Resolve @re-reduced/* to source (not built dist) so hover types never go
 // stale. Shared by the MDX pipeline (source.config.ts) and the server-rendered
@@ -9,21 +8,20 @@ import ts from "typescript";
 const repoRoot = resolve(process.cwd(), "../..");
 
 export const twoslashCompilerOptions = {
-  baseUrl: repoRoot,
-  moduleResolution: ts.ModuleResolutionKind.Bundler,
-  module: ts.ModuleKind.ESNext,
-  target: ts.ScriptTarget.ES2022,
-  jsx: ts.JsxEmit.ReactJSX,
+  moduleResolution: "bundler",
+  module: "esnext",
+  target: "es2022",
+  jsx: "react-jsx",
   strict: true,
   paths: {
-    "@re-reduced/core": ["packages/core/src/index.ts"],
-    "@re-reduced/react": ["packages/react/src/index.ts"],
-    "@re-reduced/preact": ["packages/preact/src/index.ts"],
-    "@re-reduced/signals": ["packages/signals/src/index.ts"],
-    "@re-reduced/adapter-kit": ["packages/adapter-kit/src/index.ts"],
-    "@re-reduced/form": ["packages/form/src/index.ts"],
-    "@re-reduced/form/react": ["packages/form/src/react.ts"],
-    "@re-reduced/form/preact": ["packages/form/src/preact.ts"],
-    "@re-reduced/form/onrails": ["packages/form/src/onrails.ts"],
+    "@re-reduced/core": [resolve(repoRoot, "packages/core/src/index.ts")],
+    "@re-reduced/react": [resolve(repoRoot, "packages/react/src/index.ts")],
+    "@re-reduced/preact": [resolve(repoRoot, "packages/preact/src/index.ts")],
+    "@re-reduced/signals": [resolve(repoRoot, "packages/signals/src/index.ts")],
+    "@re-reduced/adapter-kit": [resolve(repoRoot, "packages/adapter-kit/src/index.ts")],
+    "@re-reduced/form": [resolve(repoRoot, "packages/form/src/index.ts")],
+    "@re-reduced/form/react": [resolve(repoRoot, "packages/form/src/react.ts")],
+    "@re-reduced/form/preact": [resolve(repoRoot, "packages/form/src/preact.ts")],
+    "@re-reduced/form/onrails": [resolve(repoRoot, "packages/form/src/onrails.ts")],
   },
 };

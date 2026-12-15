@@ -1,5 +1,5 @@
 "use client";
-import { create } from "@orama/orama";
+import { create } from "zbsearch";
 import {
   SearchDialog,
   SearchDialogClose,
@@ -13,9 +13,9 @@ import {
 } from "fumadocs-ui/components/dialog/search";
 import { useI18n } from "fumadocs-ui/contexts/i18n";
 import { useDocsSearch } from "fumadocs-core/search/client";
-import { oramaStaticClient } from "fumadocs-core/search/client/orama-static";
+import { staticClient } from "fumadocs-core/search/client/orama-static";
 
-function initOrama() {
+function initDB() {
   return create({
     schema: { _: "string" },
     language: "english",
@@ -25,7 +25,7 @@ function initOrama() {
 export default function DefaultSearchDialog(props: SharedProps) {
   const { locale } = useI18n();
   const { search, setSearch, query } = useDocsSearch({
-    client: oramaStaticClient({ initOrama, locale }),
+    client: staticClient({ initDB, locale }),
   });
 
   return (
