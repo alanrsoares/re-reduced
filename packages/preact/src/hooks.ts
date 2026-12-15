@@ -70,6 +70,7 @@ export function useSelect<S, R, D extends Record<string, () => unknown>, T>(
 export function useWatch<S, R, D extends Record<string, () => unknown>, T>(
   store: Store<S, R, D>,
   selector: (state: StateSignals<S>, derived: DerivedSignals<D>) => T,
+  // biome-ignore lint/suspicious/noConfusingVoidType: effect body may return nothing or a cleanup
   effectFn: (value: T) => void | (() => void),
 ): void {
   const value = useSelect(store, selector);

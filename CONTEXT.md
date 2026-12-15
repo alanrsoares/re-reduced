@@ -1,6 +1,6 @@
 # re-reduced
 
-A typed, functional, signal-backed state-machine + side-effect container for **component-scoped** logic. Local-first, liftable to framework context, multi-renderer. It owns state transitions and effect *intent*; it delegates server-state execution to the host's data layer.
+A typed, functional, signal-backed state-machine + side-effect container for **component-scoped** logic. Local-first, liftable to framework context, multi-renderer. It owns state transitions and effect _intent_; it delegates server-state execution to the host's data layer.
 
 ## Language
 
@@ -18,7 +18,7 @@ _Avoid_: event, command, mutation.
 
 **Derivation**:
 An auto-tracked computed value read off state. Recomputes only when the signals it reads change.
-_Avoid_: computed (overloaded), getter, selector (a selector is the *read* of a derivation/state at the renderer edge).
+_Avoid_: computed (overloaded), getter, selector (a selector is the _read_ of a derivation/state at the renderer edge).
 
 **Signal Engine**:
 The third-party reactive primitive library powering reactivity (e.g. `@preact/signals-core`, `alien-signals`).
@@ -33,7 +33,7 @@ A framework-specific package (`@re-reduced/react`, `@re-reduced/preact`) that bi
 _Avoid_: binding (use as a verb only), integration.
 
 **Effect Intent**:
-A side-effect *request* a Container declares but does not execute. An Adapter interprets it. The escape hatch for "server data participates in a transition" — not the default path for rendering server data.
+A side-effect _request_ a Container declares but does not execute. An Adapter interprets it. The escape hatch for "server data participates in a transition" — not the default path for rendering server data.
 _Avoid_: command, saga, thunk.
 
 **Reaction**:

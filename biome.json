@@ -24,16 +24,17 @@
   "overrides": [
     {
       "includes": [
-        "packages/core/src/**",
-        "packages/signals/src/**",
-        "packages/react/src/**",
-        "packages/preact/src/**"
+        "bench/test/render-count.spec.tsx",
+        "packages/form/test/preact.spec.tsx",
+        "packages/form/test/react.spec.tsx",
+        "packages/react/test/concurrent.spec.tsx",
+        "packages/react/test/destructure.spec.tsx",
+        "packages/react/test/render.spec.tsx"
       ],
       "linter": {
         "rules": {
-          "suspicious": {
-            "noExplicitAny": "off",
-            "noConfusingVoidType": "off"
+          "correctness": {
+            "noComponentHookFactories": "off"
           }
         }
       }

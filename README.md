@@ -69,16 +69,16 @@ Explore the full guide at **[alanrsoares.github.io/re-reduced](https://alanrsoar
 
 ## Packages
 
-| Package | Role |
-| --- | --- |
-| `@re-reduced/core` | Framework-agnostic Container Definitions, signal-backed Store, and built-in intents |
-| `@re-reduced/signals` | Zero-dependency push-pull signal engine |
-| `@re-reduced/react` | React 18+ adapter (`useContainer`, `useSelect`, `useStoreValues`, `useWatch`, context) |
-| `@re-reduced/preact` | Preact adapter (`useContainer`, `useSelect`, `useWatch`, context) |
-| `@re-reduced/adapter-kit` | Renderer-agnostic `query` and `mutate` effect interpreters (e.g. TanStack Query) |
-| `@re-reduced/form` | Typed form containers with Standard Schema (Zod) validation, React/Preact hooks, and `@onrails/result` interop |
-| `@re-reduced/biome-plugin` | Biome lint rules catching type-blind pitfalls like unstable selectors |
-| `re-reduced` | **Frozen v1** (Redux / redux-saga helper) |
+| Package                    | Role                                                                                                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `@re-reduced/core`         | Framework-agnostic Container Definitions, signal-backed Store, and built-in intents                            |
+| `@re-reduced/signals`      | Zero-dependency push-pull signal engine                                                                        |
+| `@re-reduced/react`        | React 18+ adapter (`useContainer`, `useSelect`, `useStoreValues`, `useWatch`, context)                         |
+| `@re-reduced/preact`       | Preact adapter (`useContainer`, `useSelect`, `useWatch`, context)                                              |
+| `@re-reduced/adapter-kit`  | Renderer-agnostic `query` and `mutate` effect interpreters (e.g. TanStack Query)                               |
+| `@re-reduced/form`         | Typed form containers with Standard Schema (Zod) validation, React/Preact hooks, and `@onrails/result` interop |
+| `@re-reduced/biome-plugin` | Biome lint rules catching type-blind pitfalls like unstable selectors                                          |
+| `re-reduced`               | **Frozen v1** (Redux / redux-saga helper)                                                                      |
 
 ## Examples
 

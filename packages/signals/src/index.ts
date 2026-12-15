@@ -257,8 +257,12 @@ class ComputedNode<T> implements ReadSignal<T>, SourceNode, SubscriberNode {
   }
 }
 
+/** An effect body may return nothing or a cleanup, so `void` must stay in the union. */
+// biome-ignore lint/suspicious/noConfusingVoidType: callbacks that return nothing must stay assignable
+type EffectFn = () => void | (() => void);
+
 class EffectNode implements SubscriberNode {
-  _fn: () => void | (() => void);
+  _fn: EffectFn;
   _cleanup: (() => void) | undefined;
   _deps: DepLink[] = [];
   _depSeen: Set<SourceNode> | undefined;
@@ -266,7 +270,7 @@ class EffectNode implements SubscriberNode {
   _queued = false;
   _initialized = false;
 
-  constructor(fn: () => void | (() => void)) {
+  constructor(fn: EffectFn) {
     this._fn = fn;
   }
 
@@ -309,7 +313,7 @@ class EffectNode implements SubscriberNode {
 
     const prevSub = activeSub;
     activeSub = this;
-    let cleanup: void | (() => void);
+    let cleanup: ReturnType<EffectFn>;
     try {
       cleanup = this._fn();
     } finally {
@@ -375,7 +379,7 @@ export const signal = <T>(value: T): WriteSignal<T> => new SignalNode(value);
 
 export const computed = <T>(fn: () => T): ReadSignal<T> => new ComputedNode(fn);
 
-export const effect = (fn: () => void | (() => void)): (() => void) => {
+export const effect = (fn: EffectFn): (() => void) => {
   const eff = new EffectNode(fn);
   eff._run();
   return () => eff._dispose();

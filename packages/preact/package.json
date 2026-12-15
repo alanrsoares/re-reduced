@@ -53,8 +53,8 @@
     "@re-reduced/core": "^0.4.1"
   },
   "devDependencies": {
-    "@testing-library/preact": "^3.2.4",
-    "preact": "^10.24.0",
+    "@testing-library/preact": "^3.2.6",
+    "preact": "^11.3.0",
     "ts-expect": "^1.3.0"
   }
 }

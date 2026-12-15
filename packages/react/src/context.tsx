@@ -38,6 +38,7 @@ export function createContainerContext<
 >(def: ContainerDef<S, R, D, I>, baseOpts?: UseContainerOptions<S, R, I>) {
   const Ctx = createContext<Store<S, R, D> | null>(null);
 
+  // biome-ignore lint/correctness/noComponentHookFactories: this IS the context factory; called once at module level
   function Provider(props: { children: ReactNode; init?: Partial<S> }) {
     const store = useContainer(def, {
       ...baseOpts,
@@ -46,6 +47,7 @@ export function createContainerContext<
     return createElement(Ctx.Provider, { value: store }, props.children);
   }
 
+  // biome-ignore lint/correctness/noComponentHookFactories: this IS the context factory; called once at module level
   function useStore(): Store<S, R, D> {
     const store = useContext(Ctx);
     if (!store)
@@ -56,6 +58,7 @@ export function createContainerContext<
   }
 
   /** One slice, primitive/stable ref — preserves bail-out. */
+  // biome-ignore lint/correctness/noComponentHookFactories: this IS the context factory; called once at module level
   function useCtxSelect<T>(
     selector: (state: StateSignals<S>, derived: DerivedSignals<D>) => T,
     equals?: (a: T, b: T) => boolean,
@@ -64,6 +67,7 @@ export function createContainerContext<
   }
 
   /** The action map (stable callbacks). */
+  // biome-ignore lint/correctness/noComponentHookFactories: this IS the context factory; called once at module level
   function useActions(): Actions<R> {
     return useStore().actions;
   }
@@ -74,6 +78,7 @@ export function createContainerContext<
    * tracked per-field; action keys win on a name clash. Destructure — don't
    * spread.
    */
+  // biome-ignore lint/correctness/noComponentHookFactories: this IS the context factory; called once at module level
   function useContainerValues(): S & DerivedValues<D> & Actions<R> {
     const store = useStore();
     const values = useStoreValues(store);

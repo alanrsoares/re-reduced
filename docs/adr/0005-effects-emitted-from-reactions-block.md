@@ -1,6 +1,6 @@
 # Effect intents emitted from a separate reactions block
 
-Intents are not returned from reducers. The Container Definition has a third block, `effects`, whose entries *react* to triggers and emit intents. Triggers are either an action (`fx.onAction`) or a state predicate/derivation (`fx.onEnter` / `fx.onChange`), the latter implemented as signal `effect()` subscriptions (auto-tracked).
+Intents are not returned from reducers. The Container Definition has a third block, `effects`, whose entries _react_ to triggers and emit intents. Triggers are either an action (`fx.onAction`) or a state predicate/derivation (`fx.onEnter` / `fx.onChange`), the latter implemented as signal `effect()` subscriptions (auto-tracked).
 
 ## Considered Options
 

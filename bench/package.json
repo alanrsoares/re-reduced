@@ -20,11 +20,11 @@
     "mitata": "^1.0.34",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "zustand": "^5.0.14"
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@testing-library/react": "^16.1.0",
-    "@types/react": "^19.3.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0"
   }
 }

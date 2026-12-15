@@ -34,8 +34,9 @@ export type OnBuilder<S> = <P = void>(
   reduce: (state: Readonly<S>, payload: P) => Partial<S>,
 ) => ActionSpec<S, P>;
 
-type PayloadOf<Sp> = Sp extends ActionSpec<any, infer P> ? P : never;
+type PayloadOf<Sp> = Sp extends ActionSpec<unknown, infer P> ? P : never;
 /** void OR unknown payload (handler ignores payload) → nullary creator. */
+// biome-ignore lint/suspicious/noConfusingVoidType: detects payload-less (void-default) actions
 type IsVoid<P> = [P] extends [void] ? true : unknown extends P ? true : false;
 type Args<P> = IsVoid<P> extends true ? [] : [payload: P];
 
@@ -52,10 +53,9 @@ export interface InterpCtx<A> {
   readonly actions: A;
   readonly signal: AbortSignal;
 }
-export type Interpreter<I, A> = (
-  intent: I,
-  ctx: InterpCtx<A>,
-) => void | (() => void);
+// biome-ignore lint/suspicious/noConfusingVoidType: interpreters may return nothing or a cleanup
+type InterpResult = void | (() => void);
+export type Interpreter<I, A> = (intent: I, ctx: InterpCtx<A>) => InterpResult;
 /** Typed coverage: a registry MUST supply an interpreter for every intent kind. */
 export type Interpreters<I extends { kind: string }, A> = {
   [K in I["kind"]]: Interpreter<Extract<I, { kind: K }>, A>;
@@ -68,6 +68,7 @@ export interface ReactionCtx<S, A> {
   get<K extends keyof S>(key: K): S[K];
   readonly actions: A;
 }
+// biome-ignore lint/suspicious/noConfusingVoidType: a reaction may emit nothing
 type Emit<I> = I | I[] | void;
 
 /**

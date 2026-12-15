@@ -1,4 +1,5 @@
 ---
+
 name: re-reduced
 description: Build component-scoped state with @re-reduced/react or @re-reduced/preact — define containers (state/actions/derive/effects), bind with useContainer/useSelect, wire effect intents to a data layer, and test. Use when you see defineContainer, useContainer, useSelect, effect intents, or any @re-reduced/* import.
 ---
@@ -6,7 +7,7 @@ description: Build component-scoped state with @re-reduced/react or @re-reduced/
 # re-reduced
 
 A typed, signal-backed, component-scoped state-machine + effect container for
-React and Preact. The container owns transitions and effect *intent*; server
+React and Preact. The container owns transitions and effect _intent_; server
 state stays in the host data layer (TanStack Query) via interpreters.
 
 ## Define a container (single call — no type args)
@@ -22,7 +23,8 @@ const todos = defineContainer("todos", {
     submit: on((s) =>
       s.draft.trim() === ""
         ? { ...s, error: "empty" }
-        : { ...s, items: [{ title: s.draft }, ...s.items], draft: "" }),
+        : { ...s, items: [{ title: s.draft }, ...s.items], draft: "" },
+    ),
   }),
   derive: ($) => ({
     visible: () => $.items.value.filter((t) => !t.done),
@@ -31,12 +33,18 @@ const todos = defineContainer("todos", {
   // effects RETURN reactions (an array) — the intent union is inferred from them
   effects: (fx) => [
     fx.onAction("load", (_p, { actions }) =>
-      query<Todo[]>({ key: ["todos"], run: () => api.list(), onData: (x) => actions.loaded(x) })),
+      query<Todo[]>({
+        key: ["todos"],
+        run: () => api.list(),
+        onData: (x) => actions.loaded(x),
+      }),
+    ),
   ],
 });
 ```
 
 Rules:
+
 - `actions` are pure `(state, payload) => state`. The `on` builder captures the
   payload type; a handler that ignores the payload is nullary.
 - Fallible transitions put a discriminated-union error in state; dispatch is
@@ -49,7 +57,9 @@ Rules:
 ```tsx
 import { useContainer, useSelect } from "@re-reduced/react";
 
-const store = useContainer(todos, { interpreters: { query: makeQueryInterpreter(queryClient) } });
+const store = useContainer(todos, {
+  interpreters: { query: makeQueryInterpreter(queryClient) },
+});
 const draft = useSelect(store, (s) => s.draft.value);
 const visible = useSelect(store, (_s, d) => d.visible.value);
 store.actions.draftChanged("x");
