@@ -34,7 +34,7 @@ export type OnBuilder<S> = <P = void>(
   reduce: (state: Readonly<S>, payload: P) => Partial<S>,
 ) => ActionSpec<S, P>;
 
-type PayloadOf<Sp> = Sp extends ActionSpec<any, infer P> ? P : never;
+type PayloadOf<Sp> = Sp extends ActionSpec<unknown, infer P> ? P : never;
 /** void OR unknown payload (handler ignores payload) → nullary creator. */
 type IsVoid<P> = [P] extends [void] ? true : unknown extends P ? true : false;
 type Args<P> = IsVoid<P> extends true ? [] : [payload: P];

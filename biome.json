@@ -32,8 +32,21 @@
       "linter": {
         "rules": {
           "suspicious": {
-            "noExplicitAny": "off",
             "noConfusingVoidType": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "bench/test/**",
+        "packages/*/test/**",
+        "packages/react/src/context.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noComponentHookFactories": "off"
           }
         }
       }
