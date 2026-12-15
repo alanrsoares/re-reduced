@@ -20,12 +20,14 @@ Tooling mirrors styled-cva: bun workspaces, `--filter @re-reduced/*` fan-out, ch
 ## Core model (ADR-0002 → 0006)
 
 **Definition** (`defineContainer`) has three blocks:
+
 - `state` — initial state object.
 - `actions: (on) => ({...})` — pure transitions `(state, payload) => state` (ADR-0003). Errors are discriminated-union fields in state; dispatch returns `void`.
 - `derive: (c) => ({...})` — auto-tracked `computed` derivations (ADR-0002).
 - `effects: (fx) => ({...})` — reactions emitting intents on `fx.onAction` / `fx.onEnter` / `fx.onChange` (ADR-0005).
 
 **Store** (`createContainer(def, init?)`):
+
 - one signal per top-level state key; dispatch shallow-diffs and writes only changed keys (ADR-0002).
 - `getState()` glitch-free snapshot; `subscribe(fn)` (Svelte-compatible); `actions` referentially stable; `destroy()` cancels timers / aborts intent `AbortSignal`s / stops effects.
 - `init` shallow-merged at construction, **not reactive** (reset is explicit via an action).

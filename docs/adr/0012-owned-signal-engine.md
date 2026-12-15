@@ -10,6 +10,7 @@ ADR-0001 introduced `@re-reduced/signals` as a façade over `@preact/signals-cor
 with only four primitives: `signal`, `computed`, `effect`, and `batch`.
 
 In practice:
+
 - Every React and headless user had to install `@preact/signals-core` alongside
   `@re-reduced/react` / `@re-reduced/core`.
 - `@preact/signals-core`'s `.subscribe(cb)` invokes `cb` synchronously on

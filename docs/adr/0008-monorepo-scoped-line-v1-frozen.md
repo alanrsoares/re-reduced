@@ -13,6 +13,6 @@ v1 is a Redux/redux-saga helper; v2 is a signal-based, component-scoped containe
 
 ## Consequences
 
-- Existing `re-reduced@^2` users keep working indefinitely; no forced migration. A *conceptual* v1→v2 guide is provided, not a codemod.
+- Existing `re-reduced@^2` users keep working indefinitely; no forced migration. A _conceptual_ v1→v2 guide is provided, not a codemod.
 - The unscoped `re-reduced` name is **not** claimed as a v3 meta-package now; that is deferred until the scoped line proves itself.
 - New packages live under `packages/*`; `packages/legacy` is the frozen v1.
