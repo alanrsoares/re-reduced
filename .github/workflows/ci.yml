@@ -3,18 +3,35 @@ name: CI
 on:
   push:
     branches: [main]
+  # No branch filter: stacked PRs get checks too. GitHub holds the run on the
+  # version PR (action_required), so approve that one by hand.
   pull_request:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   check:
+    # Branch protection requires this exact name.
+    name: Typecheck, lint, test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          fetch-depth: 0 # changeset status needs the merge base
+      - uses: oven-sh/setup-bun@v2 # reads packageManager in package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - run: bun install --frozen-lockfile
-      - name: Lint + typecheck + test
-        run: bun run check
-      - name: Build packages
-        run: bun run build
+      - name: Published changes have a changeset
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.user.login != 'dependabot[bot]' &&
+          !startsWith(github.head_ref, 'changeset-release/')
+        run: bunx changeset status --since="origin/$GITHUB_BASE_REF"
+      - run: bun run check
