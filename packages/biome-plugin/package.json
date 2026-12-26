@@ -1,6 +1,6 @@
 {
   "name": "@re-reduced/biome-plugin",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Biome GritQL plugin: lint rules for the re-reduced container API.",
   "repository": {

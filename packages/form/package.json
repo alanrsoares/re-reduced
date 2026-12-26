@@ -1,6 +1,6 @@
 {
   "name": "@re-reduced/form",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Typed form containers with Standard Schema (Zod) validation, array fields, and React/Preact hooks for re-reduced.",
   "repository": {
     "type": "git",
