@@ -1,13 +1,5 @@
 import { useContainer } from "@re-reduced/react";
-import {
-  Profiler,
-  useCallback,
-  useEffect,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
+import { Profiler, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { CtxBoard, LifeCtx, Panel, RRBoard } from "./life-boards";
 import { type Active, Controls, type RunMode } from "./life-controls";
 import { perTick, resetBackend, useBackend } from "./life-metrics";
@@ -32,15 +24,12 @@ import {
  * derived metrics. The control bar, the two boards, the metrics readout, and the
  * per-backend measurement plumbing each live in their own sibling module.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: demo page: one simulation loop and the markup it drives
 export function RenderInspector() {
   const rrRc = useRef<RecomputeCounter>({ count: 0 });
   const def = useMemo(() => defineLife(rrRc.current), []);
   const rrStore: LifeStore = useContainer(def);
-  const [ctxBoard, ctxDispatch] = useReducer(
-    lifeReducer,
-    undefined,
-    emptyBoard,
-  );
+  const [ctxBoard, ctxDispatch] = useReducer(lifeReducer, undefined, emptyBoard);
 
   const rr = useBackend();
   const ctx = useBackend();
@@ -170,12 +159,7 @@ export function RenderInspector() {
             badgeTestId="rr-renders"
           >
             <Profiler id="rr" onRender={rr.onRender}>
-              <RRBoard
-                store={rrStore}
-                stats={rr.stats.current}
-                onPaint={paint}
-                pulse={pulse}
-              />
+              <RRBoard store={rrStore} stats={rr.stats.current} onPaint={paint} pulse={pulse} />
             </Profiler>
           </Panel>
         </div>
@@ -190,11 +174,7 @@ export function RenderInspector() {
           >
             <Profiler id="ctx" onRender={ctx.onRender}>
               <LifeCtx.Provider value={ctxBoard}>
-                <CtxBoard
-                  stats={ctx.stats.current}
-                  onPaint={paint}
-                  pulse={pulse}
-                />
+                <CtxBoard stats={ctx.stats.current} onPaint={paint} pulse={pulse} />
               </LifeCtx.Provider>
             </Profiler>
           </Panel>

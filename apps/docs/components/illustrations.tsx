@@ -47,18 +47,10 @@ function FlowPath({
   );
 }
 
-function Figure({
-  caption,
-  children,
-}: {
-  caption: string;
-  children: ReactNode;
-}) {
+function Figure({ caption, children }: { caption: string; children: ReactNode }) {
   return (
     <figure className="my-6 overflow-hidden rounded-xl border border-fd-border bg-fd-card/60">
-      <div className="flex items-center justify-center px-4 py-6 sm:px-8 sm:py-8">
-        {children}
-      </div>
+      <div className="flex items-center justify-center px-4 py-6 sm:px-8 sm:py-8">{children}</div>
       <figcaption className="border-t border-fd-border/70 bg-fd-secondary/30 px-4 py-2.5 text-center text-xs text-fd-muted-foreground">
         {caption}
       </figcaption>
@@ -71,6 +63,7 @@ function Figure({
  * Shows an action returning a partial key `{ count }`, updating only `$count`,
  * while sibling signals and components stay untouched.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one static SVG drawing
 export function PerFieldSignalsIllustration() {
   const accent = "#EF5C4C";
   // Signal rows and subscriber rows share y-centers, so the hot path
@@ -111,12 +104,7 @@ export function PerFieldSignalsIllustration() {
         >
           ACTION
         </text>
-        <text
-          x="26"
-          y={hot + 4}
-          fill={accent}
-          className="font-mono text-[11.5px] font-semibold"
-        >
+        <text x="26" y={hot + 4} fill={accent} className="font-mono text-[11.5px] font-semibold">
           store.actions.add(1)
         </text>
         <text x="26" y="100" className="font-mono text-[10.5px]">
@@ -132,12 +120,7 @@ export function PerFieldSignalsIllustration() {
         </text>
 
         {/* Arrow: action → $count (crosses the store boundary) */}
-        <FlowPath
-          d={`M208 ${hot} H277`}
-          stroke={accent}
-          baseOpacity={0.35}
-          duration="1.8s"
-        />
+        <FlowPath d={`M208 ${hot} H277`} stroke={accent} baseOpacity={0.35} duration="1.8s" />
         <path
           d={`M272 ${hot - 5} L277 ${hot} L272 ${hot + 5}`}
           stroke={accent}
@@ -316,15 +299,7 @@ export function PerFieldSignalsIllustration() {
         >
           &lt;CountBadge /&gt;
         </text>
-        <rect
-          x="626"
-          y={hot - 9}
-          width="70"
-          height="18"
-          rx="9"
-          fill={accent}
-          fillOpacity="0.14"
-        />
+        <rect x="626" y={hot - 9} width="70" height="18" rx="9" fill={accent} fillOpacity="0.14" />
         <text
           x="661"
           y={hot + 3.5}
@@ -395,6 +370,7 @@ export function PerFieldSignalsIllustration() {
  * Shows the dashed purity boundary between pure container transitions/reactions
  * and the adapter's interpreters performing I/O and dispatching results back.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one static SVG drawing
 export function EffectsLoopIllustration() {
   return (
     <Figure caption="Containers emit plain-data intents across the purity boundary; interpreters run I/O and feed results back as actions.">
@@ -701,6 +677,7 @@ export function EffectsLoopIllustration() {
 /**
  * Multi-Renderer — One Container Definition powering React, Preact, and headless runtimes.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one static SVG drawing
 export function MultiRendererIllustration() {
   return (
     <Figure caption="One framework-agnostic Container Definition runs unchanged across React, Preact, and headless runtimes.">
@@ -799,12 +776,7 @@ export function MultiRendererIllustration() {
           strokeOpacity="0.32"
           strokeWidth="1.4"
         />
-        <text
-          x="418"
-          y="39"
-          fill="currentColor"
-          className="font-mono text-[11.5px] font-semibold"
-        >
+        <text x="418" y="39" fill="currentColor" className="font-mono text-[11.5px] font-semibold">
           @re-reduced/react
         </text>
         <text
@@ -829,12 +801,7 @@ export function MultiRendererIllustration() {
           fill="#EF5C4C"
           fillOpacity="0.06"
         />
-        <text
-          x="418"
-          y="100"
-          fill="#EF5C4C"
-          className="font-mono text-[11.5px] font-semibold"
-        >
+        <text x="418" y="100" fill="#EF5C4C" className="font-mono text-[11.5px] font-semibold">
           @re-reduced/preact
         </text>
         <text
@@ -859,12 +826,7 @@ export function MultiRendererIllustration() {
           strokeWidth="1.4"
           strokeDasharray="4 3"
         />
-        <text
-          x="418"
-          y="161"
-          fill="currentColor"
-          className="font-mono text-[11.5px] font-semibold"
-        >
+        <text x="418" y="161" fill="currentColor" className="font-mono text-[11.5px] font-semibold">
           @re-reduced/core
         </text>
         <text
@@ -884,6 +846,7 @@ export function MultiRendererIllustration() {
 /**
  * Local-first to Lifted — Component-scoped Store vs Provider subtree.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one static SVG drawing
 export function LocalToLiftedIllustration() {
   return (
     <Figure caption="Start local with useContainer; lift to a subtree with createContainerContext when siblings need the same Store.">
@@ -967,12 +930,7 @@ export function LocalToLiftedIllustration() {
         </text>
 
         {/* Transition arrow */}
-        <FlowPath
-          d="M286 106 H342"
-          stroke="#EF5C4C"
-          baseOpacity={0.35}
-          duration="1.8s"
-        />
+        <FlowPath d="M286 106 H342" stroke="#EF5C4C" baseOpacity={0.35} duration="1.8s" />
         <path
           d="M336 101 L342 106 L336 111"
           stroke="#EF5C4C"
@@ -1116,13 +1074,7 @@ export function LocalToLiftedIllustration() {
         >
           &lt;Summary /&gt;
         </text>
-        <text
-          x="582"
-          y="164"
-          textAnchor="middle"
-          fill="#EF5C4C"
-          className="font-mono text-[9.5px]"
-        >
+        <text x="582" y="164" textAnchor="middle" fill="#EF5C4C" className="font-mono text-[9.5px]">
           Ctx.useSelect(…)
         </text>
       </svg>
@@ -1133,6 +1085,7 @@ export function LocalToLiftedIllustration() {
 /**
  * Testing — 4-layer testing stack showing why most tests need zero DOM.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one static SVG drawing
 export function TestingStackIllustration() {
   return (
     <Figure caption="Most behavior lives in the pure core and tests without a DOM; renderer tests stay thin.">

@@ -28,9 +28,7 @@ describe("store.onAction", () => {
   it("reports committed actions with payload, then stops after unsubscribe", () => {
     const store = createTestStore(def);
     const seen: Array<[string, unknown, number]> = [];
-    const off = store.onAction((name, payload) =>
-      seen.push([name, payload, store.get("count")]),
-    );
+    const off = store.onAction((name, payload) => seen.push([name, payload, store.get("count")]));
     store.actions.inc();
     store.actions.set("x");
     off();

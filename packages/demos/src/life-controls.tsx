@@ -57,12 +57,7 @@ export function Controls({
           >
             {mode === "max" ? "⏹ Stop max" : "⚡ Max (rAF)"}
           </button>
-          <button
-            type="button"
-            className="ri-btn"
-            onClick={onStep}
-            disabled={mode !== "idle"}
-          >
+          <button type="button" className="ri-btn" onClick={onStep} disabled={mode !== "idle"}>
             ⏭ Step
           </button>
         </span>
@@ -105,11 +100,7 @@ export function Controls({
             <span className="ri-mono">{speed}/s</span>
           </label>
           <label className="ri-field">
-            <input
-              type="checkbox"
-              checked={pulse}
-              onChange={(e) => setPulse(e.target.checked)}
-            />
+            <input type="checkbox" checked={pulse} onChange={(e) => setPulse(e.target.checked)} />
             Render pulse
           </label>
         </span>

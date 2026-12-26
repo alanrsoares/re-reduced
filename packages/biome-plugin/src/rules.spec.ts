@@ -1,15 +1,14 @@
+import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
-import { describe, expect, test } from "bun:test";
 
 const PKG_DIR = resolve(import.meta.dirname, "..");
 
 function diagnosticsText(target: string): string {
-  const { stdout } = spawnSync(
-    "bunx",
-    ["@biomejs/biome", "lint", "--reporter=json", target],
-    { cwd: PKG_DIR, encoding: "utf8" },
-  );
+  const { stdout } = spawnSync("bunx", ["@biomejs/biome", "lint", "--reporter=json", target], {
+    cwd: PKG_DIR,
+    encoding: "utf8",
+  });
   const start = (stdout ?? "").indexOf("{");
   if (start === -1) return "[]";
   try {
@@ -28,9 +27,7 @@ describe("@re-reduced/biome-plugin — no-unstable-selector", () => {
   });
 
   test("flags a selector returning an array literal", () => {
-    expect(diagnosticsText("fixtures/invalid/unstable-array.ts")).toContain(
-      "defeats the bail-out",
-    );
+    expect(diagnosticsText("fixtures/invalid/unstable-array.ts")).toContain("defeats the bail-out");
   });
 
   test("primitive-read selectors produce no diagnostics", () => {

@@ -1,12 +1,6 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { defineContainer } from "@re-reduced/core";
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Suspense, use, useState, useTransition } from "react";
 import { createContainerContext, useSelect } from "../src";
 
@@ -16,6 +10,7 @@ const counter = defineContainer("c", {
 });
 const Ctx = createContainerContext(counter);
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a suite of small cases
 describe("@re-reduced/react — concurrent features", () => {
   afterEach(cleanup);
 

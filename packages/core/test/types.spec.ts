@@ -1,11 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import type { ReadSignal } from "@re-reduced/signals";
 import { expectType, type TypeEqual } from "ts-expect";
-import {
-  createContainer,
-  defineContainer,
-  type Interpreters,
-} from "../src/container";
+import { createContainer, defineContainer, type Interpreters } from "../src/container";
 import type { BuiltinIntent } from "../src/intents";
 
 type Filter = "all" | "active" | "done";
@@ -30,9 +26,7 @@ function _typeAssertions() {
   expectType<TypeEqual<typeof c.$state.draft, ReadSignal<string>>>(true);
   expectType<TypeEqual<typeof c.$state.filter, ReadSignal<Filter>>>(true);
   expectType<TypeEqual<typeof c.$derived.canSubmit, ReadSignal<boolean>>>(true);
-  expectType<
-    TypeEqual<Parameters<typeof c.actions.draftChanged>, [payload: string]>
-  >(true);
+  expectType<TypeEqual<Parameters<typeof c.actions.draftChanged>, [payload: string]>>(true);
   expectType<TypeEqual<Parameters<typeof c.actions.clear>, []>>(true);
 
   // @ts-expect-error wrong payload type

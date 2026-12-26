@@ -17,8 +17,9 @@ const round = (ns: number) => Number(ns.toFixed(ns < 100 ? 1 : 0));
 /** mitata `measure()` returns avg in nanoseconds. */
 const ns = async (fn: () => void) => round((await measure(fn)).avg);
 
-const mkFields = (n: number): Record<string, number> =>
-  Object.fromEntries(Array.from({ length: n }, (_, i) => [`f${i}`, 0]));
+type Fields = Record<string, number> & { f0: number };
+const mkFields = (n: number) =>
+  Object.fromEntries(Array.from({ length: n }, (_, i) => [`f${i}`, 0])) as Fields;
 
 let sink = 0;
 
@@ -34,8 +35,7 @@ const zs = createStore<{ count: number; inc: () => void }>((set) => ({
   inc: () => set((s) => ({ count: s.count + 1 })),
 }));
 type S = { count: number };
-const reducer = (s: S, a: { type: "inc" }) =>
-  a.type === "inc" ? { count: s.count + 1 } : s;
+const reducer = (s: S, a: { type: "inc" }) => (a.type === "inc" ? { count: s.count + 1 } : s);
 let plain: S = { count: 0 };
 
 const throughput = [
@@ -73,7 +73,7 @@ for (const n of FIELDS) {
       actions: (on) => ({ inc: on((s) => ({ f0: s.f0 + 1 })) }),
     }),
   );
-  const z = createStore<Record<string, number>>(() => mkFields(n));
+  const z = createStore<Fields>(() => mkFields(n));
   scaling.push({
     fields: n,
     reReduced: await ns(() => {
@@ -133,10 +133,7 @@ const results = {
   derive,
 };
 
-const outFile = resolve(
-  import.meta.dirname,
-  "../../apps/docs/lib/bench-results.json",
-);
+const outFile = resolve(import.meta.dirname, "../../apps/docs/lib/bench-results.json");
 await Bun.write(outFile, `${JSON.stringify(results, null, 2)}\n`);
 console.log(`Wrote ${outFile}`);
 if (sink === -1) console.log(sink); // guard against dead-code elimination

@@ -24,9 +24,7 @@ export const CELL_COUNT = ROWS * COLS;
 
 /** Flat index → state key. Cells are fields `c0`…`c899`, values 0 | 1. */
 export const cellKey = (i: number) => `c${i}`;
-export const CELL_KEYS = Array.from({ length: CELL_COUNT }, (_, i) =>
-  cellKey(i),
-);
+export const CELL_KEYS = Array.from({ length: CELL_COUNT }, (_, i) => cellKey(i));
 
 /** A cell is dead (0) or alive (1) — the board never holds any other value. */
 export type Cell = 0 | 1;
@@ -56,7 +54,7 @@ export const nextGeneration = (s: LifeState): LifeState => {
           if (dr === 0 && dc === 0) continue;
           const nr = (r + dr + ROWS) % ROWS;
           const nc = (c + dc + COLS) % COLS;
-          alive += s[cellKey(nr * COLS + nc)];
+          alive += s[cellKey(nr * COLS + nc)] ?? 0;
         }
       }
       const i = cellKey(r * COLS + c);
@@ -69,7 +67,7 @@ export const nextGeneration = (s: LifeState): LifeState => {
 
 export const population = (s: LifeState): number => {
   let n = 0;
-  for (const key of CELL_KEYS) n += s[key];
+  for (const key of CELL_KEYS) n += s[key] ?? 0;
   return n;
 };
 
@@ -90,7 +88,7 @@ export const defineLife = (rc: RecomputeCounter) =>
     derive: ($) => ({
       population: () => {
         rc.count += 1;
-        return CELL_KEYS.reduce((sum, key) => sum + $[key].value, 0);
+        return CELL_KEYS.reduce((sum, key) => sum + ($[key]?.value ?? 0), 0);
       },
     }),
   });

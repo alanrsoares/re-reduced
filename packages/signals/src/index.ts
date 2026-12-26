@@ -41,6 +41,10 @@ const HAS_VALUE = 4;
 
 const MAX_FLUSH_PASSES = 100;
 
+// The loops below index arrays, and `as` drops the `undefined` that
+// noUncheckedIndexedAccess adds: each index is in bounds. Do not change them to
+// for...of. That captures the array, and `_deps` can be replaced during a loop.
+
 let globalVersion = 0;
 let activeSub: SubscriberNode | undefined;
 let batchDepth = 0;
@@ -59,7 +63,7 @@ const flushIfTopLevel = (): void => {
     const queue = pendingEffects;
     pendingEffects = [];
     for (let i = 0; i < queue.length; i++) {
-      const eff = queue[i];
+      const eff = queue[i] as EffectNode;
       eff._queued = false;
       eff._run();
     }
@@ -154,7 +158,7 @@ class ComputedNode<T> implements ReadSignal<T>, SourceNode, SubscriberNode {
     if (wasCold) {
       this._refresh();
       for (let i = 0; i < this._deps.length; i++) {
-        this._deps[i].source._addSub(this);
+        (this._deps[i] as DepLink).source._addSub(this);
       }
     }
   }
@@ -164,7 +168,7 @@ class ComputedNode<T> implements ReadSignal<T>, SourceNode, SubscriberNode {
     this._subs.delete(sub);
     if (this._subs.size === 0) {
       for (let i = 0; i < this._deps.length; i++) {
-        this._deps[i].source._removeSub(this);
+        (this._deps[i] as DepLink).source._removeSub(this);
       }
     }
   }
@@ -185,14 +189,12 @@ class ComputedNode<T> implements ReadSignal<T>, SourceNode, SubscriberNode {
     this._deps.push({ source, version: source._version });
   }
 
+  // biome-ignore lint/complexity/noExcessiveLinesPerFunction: hot path: verify, recompute and relink in one pass
   _refresh(): void {
     if ((this._flags & COMPUTING) !== 0) {
       throw new Error("Cycle detected in computed signal");
     }
-    if (
-      (this._flags & HAS_VALUE) !== 0 &&
-      this._globalVersion === globalVersion
-    ) {
+    if ((this._flags & HAS_VALUE) !== 0 && this._globalVersion === globalVersion) {
       return;
     }
 
@@ -202,7 +204,7 @@ class ComputedNode<T> implements ReadSignal<T>, SourceNode, SubscriberNode {
       let changed = false;
       const deps = this._deps;
       for (let i = 0; i < deps.length; i++) {
-        const dep = deps[i];
+        const dep = deps[i] as DepLink;
         dep.source._refresh?.();
         if (dep.source._version !== dep.version) {
           changed = true;
@@ -239,11 +241,11 @@ class ComputedNode<T> implements ReadSignal<T>, SourceNode, SubscriberNode {
 
     if (hot) {
       for (let i = 0; i < this._deps.length; i++) {
-        this._deps[i].source._addSub(this);
+        (this._deps[i] as DepLink).source._addSub(this);
       }
       const nextSeen = this._depSeen;
       for (let i = 0; i < prevDeps.length; i++) {
-        const src = prevDeps[i].source;
+        const src = (prevDeps[i] as DepLink).source;
         if (!nextSeen?.has(src)) src._removeSub(this);
       }
     }
@@ -291,7 +293,7 @@ class EffectNode implements SubscriberNode {
     if (!this._initialized) return true;
     const deps = this._deps;
     for (let i = 0; i < deps.length; i++) {
-      const dep = deps[i];
+      const dep = deps[i] as DepLink;
       dep.source._refresh?.();
       if (dep.source._version !== dep.version) return true;
     }
@@ -320,11 +322,11 @@ class EffectNode implements SubscriberNode {
       activeSub = prevSub;
       this._initialized = true;
       for (let i = 0; i < this._deps.length; i++) {
-        this._deps[i].source._addSub(this);
+        (this._deps[i] as DepLink).source._addSub(this);
       }
       const nextSeen = this._depSeen;
       for (let i = 0; i < prevDeps.length; i++) {
-        const src = prevDeps[i].source;
+        const src = (prevDeps[i] as DepLink).source;
         if (!nextSeen?.has(src)) src._removeSub(this);
       }
     }
@@ -347,16 +349,13 @@ class EffectNode implements SubscriberNode {
       clean();
     }
     for (let i = 0; i < this._deps.length; i++) {
-      this._deps[i].source._removeSub(this);
+      (this._deps[i] as DepLink).source._removeSub(this);
     }
     this._deps = [];
   }
 }
 
-const subscribeSignal = <T>(
-  source: ReadSignal<T>,
-  run: (value: T) => void,
-): (() => void) => {
+const subscribeSignal = <T>(source: ReadSignal<T>, run: (value: T) => void): (() => void) => {
   let has = false;
   let last: T;
   const eff = new EffectNode(() => {

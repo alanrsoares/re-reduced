@@ -3,33 +3,40 @@ name: Release
 on:
   push:
     branches: [main]
+  # Manual rerun: publishes every version that is not on npm yet.
+  workflow_dispatch:
 
-concurrency: ${{ github.workflow }}-${{ github.ref }}
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write # npm trusted publishing (OIDC) and provenance
 
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-      id-token: write # for npm provenance
     steps:
       - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@v2 # reads packageManager in package.json
+      # Trusted publishing needs npm >= 11.5.1, which Node 24 ships.
+      - uses: actions/setup-node@v7
         with:
-          bun-version: latest
+          node-version: 24
       - run: bun install --frozen-lockfile
-      - name: Configure npm auth
-        run: echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > "$HOME/.npmrc"
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-      # Opens a "Version Packages" PR when changesets are pending, or publishes
-      # the @re-reduced/* packages to npm once that PR is merged.
-      - uses: changesets/action@v2
+      # Runs on every push and skips what is on npm, so the next push retries a
+      # failed publish. The root action does not: it waits until no changeset is left.
+      - uses: changesets/action/publish@v2
         with:
-          version-script: bun run version
-          publish-script: bun run release
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: "true"
+          script: bun run release
+      - uses: changesets/action/select-mode@v2
+        id: changesets
+      - if: steps.changesets.outputs.mode == 'version'
+        uses: changesets/action/version@v2
+        with:
+          script: bun run version
+          commit-message: "chore(release): version packages"
+          pr-title: "chore(release): version packages"

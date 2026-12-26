@@ -1,14 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import {
-  err,
-  errAsync,
-  map,
-  match,
-  ok,
-  okAsync,
-  pipe,
-  type Result,
-} from "@onrails/result";
+import { err, errAsync, map, match, ok, okAsync, pipe, type Result } from "@onrails/result";
 import { expectType } from "ts-expect";
 import { createFormStore, defineFormContainer } from "../src";
 import {
@@ -21,6 +12,7 @@ import {
   withResultFields,
 } from "../src/onrails";
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a suite of small cases
 describe("@re-reduced/form/onrails", () => {
   it("lifts field and array bindings into live @onrails/result Results", () => {
     const okField = toFieldResult({
@@ -111,6 +103,7 @@ describe("@re-reduced/form/onrails", () => {
     store.destroy();
   });
 
+  // biome-ignore lint/complexity/noExcessiveLinesPerFunction: one container definition and its checks
   it("withResultFields decorates a form container with reference-stable per-field and form Result signals", () => {
     const def = withResultFields(
       defineFormContainer("decorated", {

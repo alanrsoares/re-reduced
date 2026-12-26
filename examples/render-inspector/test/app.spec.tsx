@@ -12,9 +12,7 @@ const renders = (grid: Element) =>
   );
 
 const button = (root: HTMLElement, text: string): HTMLButtonElement => {
-  const el = Array.from(root.querySelectorAll("button")).find(
-    (b) => b.textContent === text,
-  );
+  const el = Array.from(root.querySelectorAll("button")).find((b) => b.textContent === text);
   if (!el) throw new Error(`no button "${text}"`);
   return el;
 };
@@ -28,6 +26,7 @@ const button = (root: HTMLElement, text: string): HTMLButtonElement => {
 test("painting one cell re-renders far fewer cells with re-reduced", () => {
   const { container } = render(<App />);
   const [rrGrid, ctxGrid] = container.querySelectorAll(".ri-grid");
+  if (!rrGrid || !ctxGrid) throw new Error("no grids rendered");
 
   // deterministic baseline: empty board
   fireEvent.click(button(container, "✕ Clear"));

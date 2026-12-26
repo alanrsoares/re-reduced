@@ -1,16 +1,10 @@
 {
-  "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
-  "changelog": "@changesets/cli/changelog",
-  "commit": false,
-  "fixed": [],
-  "linked": [],
+  "$schema": "https://unpkg.com/@changesets/config@4.0.0/schema.json",
   "access": "public",
   "baseBranch": "main",
-  "updateInternalDependencies": "patch",
-  "ignore": [
-    "@re-reduced/demos",
-    "@re-reduced/docs",
-    "@re-reduced/example-react-todo",
-    "@re-reduced/example-preact-todo"
-  ]
+  "format": false,
+  "changedFilePatterns": ["**", "!**/{test,tests,fixtures}/**", "!**/*.{spec,test}.*"],
+  "___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH": {
+    "onlyUpdatePeerDependentsWhenOutOfRange": true
+  }
 }

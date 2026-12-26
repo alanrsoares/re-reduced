@@ -11,10 +11,9 @@ if (root)
       <main className="page">
         <h1>Render Inspector</h1>
         <p className="lede">
-          Conway's Game of Life on a grid of DOM nodes, run on two state
-          backends at once. The board and controls are shared — only the
-          subscription model differs. Watch how many cells each backend
-          re-renders per tick.
+          Conway's Game of Life on a grid of DOM nodes, run on two state backends at once. The board
+          and controls are shared — only the subscription model differs. Watch how many cells each
+          backend re-renders per tick.
         </p>
         <App />
       </main>

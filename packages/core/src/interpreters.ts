@@ -3,11 +3,7 @@
  * The server bridge (query/mutate) lives in the adapter layer, not here.
  */
 import type { InterpCtx } from "./container";
-import type {
-  StorageRemoveIntent,
-  StorageSetIntent,
-  TimeoutIntent,
-} from "./intents";
+import type { StorageRemoveIntent, StorageSetIntent, TimeoutIntent } from "./intents";
 
 export const timeoutInterpreter = <A>(
   intent: TimeoutIntent,

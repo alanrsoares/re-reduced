@@ -9,9 +9,7 @@ import {
 } from "../src";
 
 /** Minimal Standard Schema v1 helper matching Zod v3.24+/v4's `~standard` protocol. */
-function makeStandardSchema<T>(
-  check: (value: T) => StandardSchemaIssue[],
-): StandardSchemaV1<T, T> {
+function makeStandardSchema<T>(check: (value: T) => StandardSchemaIssue[]): StandardSchemaV1<T, T> {
   return {
     "~standard": {
       version: 1,
@@ -26,6 +24,7 @@ function makeStandardSchema<T>(
 
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a suite of small cases
 describe("@re-reduced/form core", () => {
   it("tracks values, dirty, touched, and reset", () => {
     const def = defineFormContainer("profile", {
@@ -68,6 +67,7 @@ describe("@re-reduced/form core", () => {
     store.destroy();
   });
 
+  // biome-ignore lint/complexity/noExcessiveLinesPerFunction: one form, from first input to submit
   it("validates with Standard Schema (Zod-compatible) on blur and submit", async () => {
     const signupSchema = makeStandardSchema<{
       email: string;
@@ -170,8 +170,7 @@ describe("@re-reduced/form core", () => {
         fields: {
           email: { onChange: emailSchema },
           note: {
-            onBlur: (v) =>
-              v.trim().length === 0 ? "Note required" : undefined,
+            onBlur: (v) => (v.trim().length === 0 ? "Note required" : undefined),
           },
         },
       },
@@ -254,8 +253,8 @@ describe("@re-reduced/form core", () => {
     await delay(60);
 
     expect(seen.map((s) => s.value)).toEqual(["taken", "free"]);
-    expect(seen[0].aborted).toBe(true);
-    expect(seen[1].aborted).toBe(false);
+    expect(seen[0]?.aborted).toBe(true);
+    expect(seen[1]?.aborted).toBe(false);
     expect(store.get("errors").username).toBeUndefined();
     expect(store.$derived.isValidating.value).toBe(false);
 
@@ -279,8 +278,7 @@ describe("@re-reduced/form core", () => {
     const def = defineFormContainer("checkout", {
       defaultValues: { code: "BAD" },
       validators: {
-        onSubmitAsync: async (v) =>
-          v.code === "BAD" ? { code: "Expired promo" } : undefined,
+        onSubmitAsync: async (v) => (v.code === "BAD" ? { code: "Expired promo" } : undefined),
       },
       onSubmit: async (v) => {
         if (v.code === "FAIL") throw new Error("Network down");
@@ -381,9 +379,7 @@ describe("@re-reduced/form core", () => {
     }) as unknown as StandardSchemaV1<string, string>;
 
     const protoKeySchema = makeStandardSchema<{ toString: string }>((v) =>
-      v.toString === ""
-        ? [{ message: "toString required", path: ["toString"] }]
-        : [],
+      v.toString === "" ? [{ message: "toString required", path: ["toString"] }] : [],
     );
 
     const def = defineFormContainer("callable-and-proto", {
@@ -429,9 +425,7 @@ describe("@re-reduced/form core", () => {
       validators: {
         onChangeAsync: async (v) => {
           await delay(15);
-          return v.tags.length === 0
-            ? { tags: "Need at least one tag" }
-            : undefined;
+          return v.tags.length === 0 ? { tags: "Need at least one tag" } : undefined;
         },
         fields: {
           email: {

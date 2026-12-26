@@ -19,13 +19,7 @@ const counts = { draft: 0, list: 0, total: 0, controls: 0 };
 function DraftInput() {
   const { draft, draftChanged } = Ctx.useContainer();
   counts.draft += 1;
-  return (
-    <input
-      data-testid="input"
-      value={draft}
-      onChange={(e) => draftChanged(e.target.value)}
-    />
-  );
+  return <input data-testid="input" value={draft} onChange={(e) => draftChanged(e.target.value)} />;
 }
 
 function List() {
@@ -138,6 +132,7 @@ describe("useContainer — reads outside render", () => {
   });
 });
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a suite of small cases
 describe("useContainer — lazy subscriptions", () => {
   it("an unread derived value does not recompute", () => {
     let computes = 0;

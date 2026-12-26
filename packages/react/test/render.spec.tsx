@@ -46,11 +46,7 @@ function Controls() {
   const store = Ctx.use();
   counts.controls += 1; // subscribes to nothing → should never re-render
   return (
-    <button
-      type="button"
-      data-testid="add"
-      onClick={() => store.actions.addItem("x")}
-    >
+    <button type="button" data-testid="add" onClick={() => store.actions.addItem("x")}>
       add
     </button>
   );
@@ -112,10 +108,7 @@ describe("useSelect equals", () => {
     let actions!: ReturnType<typeof PairCtx.useActions>;
     function Reader() {
       actions = PairCtx.useActions();
-      PairCtx.useSelect(
-        (s) => ({ a: Math.floor(s.a.value / 2), b: s.b.value }),
-        equals,
-      );
+      PairCtx.useSelect((s) => ({ a: Math.floor(s.a.value / 2), b: s.b.value }), equals);
       renders += 1;
       return null;
     }

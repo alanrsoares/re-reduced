@@ -1,14 +1,8 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "./tsconfig.json",
   "compilerOptions": {
-    "noEmit": true,
-    "declaration": false,
     "rootDir": ".",
-    "jsx": "react-jsx",
-    "jsxImportSource": "preact",
-    "types": ["bun"],
-    "noUnusedLocals": false,
-    "noUnusedParameters": false
+    "types": ["bun"]
   },
   "include": ["src", "test"]
 }

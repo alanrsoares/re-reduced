@@ -13,9 +13,5 @@ or {
   `useSelect($store, ($args) => ({ $props }))` as $sel,
   `useSelect($store, ($args) => [$elems])` as $sel
 } where {
-  register_diagnostic(
-    span = $sel,
-    message = "useSelect selector returns a fresh object/array each call — this defeats the bail-out and re-renders on every update. Return a primitive/stable ref, or use multiple useSelect calls.",
-    severity = "warn"
-  )
+  register_diagnostic(span=$sel, message="useSelect selector returns a fresh object/array each call — this defeats the bail-out and re-renders on every update. Return a primitive/stable ref, or use multiple useSelect calls.", severity="warn")
 }

@@ -1,26 +1,11 @@
 {
-  "vcs": {
-    "enabled": true,
-    "clientKind": "git",
-    "useIgnoreFile": true
-  },
+  "extends": ["./biome.base.json"],
   "files": {
     "includes": [
-      "**",
-      "!**/.claude",
-      "!**/dist",
-      "!apps/docs",
-      "!.changeset/*.md",
-      "!packages/biome-plugin"
+      "!!packages/biome-plugin/biome.json",
+      "!packages/biome-plugin/fixtures",
+      "!apps/docs/lib/snippets.generated.ts"
     ]
-  },
-  "linter": {
-    "enabled": true
-  },
-  "formatter": {
-    "enabled": true,
-    "indentStyle": "space",
-    "indentWidth": 2
   },
   "overrides": [
     {

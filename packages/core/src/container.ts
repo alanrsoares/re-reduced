@@ -86,11 +86,7 @@ export type Reaction<S, A, I> = { readonly __intent?: I } & (
   | {
       readonly kind: "change";
       readonly select: (s: StateSignals<S>) => unknown;
-      readonly run: (
-        value: unknown,
-        prev: unknown,
-        ctx: ReactionCtx<S, A>,
-      ) => Emit<I>;
+      readonly run: (value: unknown, prev: unknown, ctx: ReactionCtx<S, A>) => Emit<I>;
     }
   | {
       readonly kind: "enter";
@@ -115,9 +111,7 @@ export interface EffectBuilder<S, ActionName extends string, A> {
     handler: (ctx: ReactionCtx<S, A>) => Emit<I>,
   ): Reaction<S, A, I>;
   /** Fires once when the container is created. */
-  onMount<I = never>(
-    handler: (ctx: ReactionCtx<S, A>) => Emit<I>,
-  ): Reaction<S, A, I>;
+  onMount<I = never>(handler: (ctx: ReactionCtx<S, A>) => Emit<I>): Reaction<S, A, I>;
 }
 
 /** The intent union emitted by a tuple of reactions (`never` when there are none). */
@@ -157,9 +151,7 @@ export interface Store<S, R, D extends Record<string, () => unknown>> {
    * Observe every committed action. The listener runs after state is updated.
    * Returns an unsubscribe function. All listeners clear on `destroy()`.
    */
-  onAction(
-    listener: (name: keyof R & string, payload: unknown) => void,
-  ): () => void;
+  onAction(listener: (name: keyof R & string, payload: unknown) => void): () => void;
   /**
    * A computed over `sel`. With `equals`, the signal keeps its previous value
    * while the next one is equal, so it does not notify subscribers.
@@ -195,6 +187,7 @@ export const defineContainer = <
     name: string;
   };
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: the closure holds the private state of one store
 export function createContainer<
   S extends Record<string, unknown>,
   R extends Record<string, ActionSpec<S, unknown>>,
@@ -220,8 +213,7 @@ export function createContainer<
 
   // Clone on read so callers can't mutate the live mirror behind the signals.
   const snapshot = (): S => ({ ...mirror }) as S;
-  const read = <K extends keyof S>(key: K): S[K] =>
-    mirror[key as string] as S[K];
+  const read = <K extends keyof S>(key: K): S[K] => mirror[key as string] as S[K];
 
   const interpreters = (opts?.interpreters ?? {}) as unknown as Record<
     string,
@@ -229,8 +221,7 @@ export function createContainer<
   >;
   const runIntent = (intent: I) => {
     const interpret = interpreters[intent.kind];
-    if (!interpret)
-      throw new Error(`no interpreter for intent kind "${intent.kind}"`);
+    if (!interpret) throw new Error(`no interpreter for intent kind "${intent.kind}"`);
     const cleanup = interpret(intent, {
       actions: api.actions,
       signal: controller.signal,
@@ -250,14 +241,14 @@ export function createContainer<
       // Hand the live mirror as `prev` (read-only by contract — see ActionSpec).
       // The reducer returns only the changed keys; write those signals + keep the
       // mirror in lockstep so it stays an accurate shadow of state.
-      const next = specs[key].reduce(mirror as S, payload) as Record<
+      const next = (specs[key] as ActionSpec<S, unknown>).reduce(mirror as S, payload) as Record<
         string,
         unknown
       >;
       batch(() => {
         for (const k of Object.keys(next)) {
           if (!Object.is(next[k], mirror[k])) {
-            $state[k].value = next[k];
+            ($state[k] as WriteSignal<unknown>).value = next[k];
             mirror[k] = next[k];
           }
         }
@@ -269,8 +260,9 @@ export function createContainer<
   const $derived = {} as Record<string, ReadSignal<unknown>>;
   if (def.derive) {
     const builders = def.derive($state as StateSignals<S>);
-    for (const key of Object.keys(builders))
-      $derived[key] = computed(builders[key]);
+    for (const key of Object.keys(builders)) {
+      $derived[key] = computed(builders[key] as () => unknown);
+    }
   }
 
   let destroyed = false;
@@ -296,10 +288,7 @@ export function createContainer<
       let has = false;
       let last: T;
       return computed(() => {
-        const next = sel(
-          $state as StateSignals<S>,
-          $derived as DerivedSignals<D>,
-        );
+        const next = sel($state as StateSignals<S>, $derived as DerivedSignals<D>);
         if (has && equals?.(last, next)) return last;
         has = true;
         last = next;
@@ -341,9 +330,7 @@ export function createContainer<
       }),
     } as unknown as EffectBuilder<S, keyof R & string, Actions<R>>;
 
-    const reactions = def.effects(fx) as ReadonlyArray<
-      Reaction<S, Actions<R>, I>
-    >;
+    const reactions = def.effects(fx) as ReadonlyArray<Reaction<S, Actions<R>, I>>;
     const starters: Array<() => void> = [];
     for (const reaction of reactions) {
       if (reaction.kind === "action") {

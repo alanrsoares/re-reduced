@@ -10,7 +10,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@re-reduced/demos": "workspace:*",
+    "@re-reduced/demos": "workspace:^",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

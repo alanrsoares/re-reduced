@@ -1,14 +1,9 @@
+import { Popup, PopupContent, PopupTrigger } from "fumadocs-twoslash/ui";
 import { Step, Steps } from "fumadocs-ui/components/steps";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import defaultMdxComponents from "fumadocs-ui/mdx";
-import { Popup, PopupContent, PopupTrigger } from "fumadocs-twoslash/ui";
 import type { MDXComponents } from "mdx/types";
-import {
-  BenchDerive,
-  BenchProvenance,
-  BenchScaling,
-  BenchThroughput,
-} from "@/components/bench";
+import { BenchDerive, BenchProvenance, BenchScaling, BenchThroughput } from "@/components/bench";
 import {
   EffectsLoopIllustration,
   LocalToLiftedIllustration,

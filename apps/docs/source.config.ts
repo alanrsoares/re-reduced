@@ -1,7 +1,7 @@
-import { rehypeCodeDefaultOptions } from 'fumadocs-core/mdx-plugins';
-import { defineConfig } from 'fumadocs-mdx/config';
-import { transformerTwoslash } from 'fumadocs-twoslash';
-import { twoslashCompilerOptions } from './lib/twoslash';
+import { rehypeCodeDefaultOptions } from "fumadocs-core/mdx-plugins";
+import { defineConfig } from "fumadocs-mdx/config";
+import { transformerTwoslash } from "fumadocs-twoslash";
+import { twoslashCompilerOptions } from "./lib/twoslash";
 
 export default defineConfig({
   mdxOptions: {

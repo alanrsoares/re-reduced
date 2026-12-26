@@ -81,6 +81,7 @@
   ],
   "scripts": {
     "build": "tsdown src/index.ts src/react.ts src/preact.ts src/onrails.ts --format esm,cjs --dts --clean",
+    "clean": "rm -rf dist",
     "typecheck": "tsc -p tsconfig.test.json",
     "test": "bun test",
     "prepack": "node ../../scripts/swap-publish-fields.mjs prepack",
@@ -113,12 +114,12 @@
     }
   },
   "dependencies": {
-    "@re-reduced/core": "^0.4.1"
+    "@re-reduced/core": "workspace:^"
   },
   "devDependencies": {
     "@onrails/result": "^0.5.4",
-    "@re-reduced/preact": "workspace:*",
-    "@re-reduced/react": "workspace:*",
+    "@re-reduced/preact": "workspace:^",
+    "@re-reduced/react": "workspace:^",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/preact": "^3.2.6",
     "@testing-library/react": "^16.3.3",
@@ -127,6 +128,6 @@
     "preact": "^11.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "ts-expect": "^1.3.0"
+    "ts-expect": "catalog:"
   }
 }

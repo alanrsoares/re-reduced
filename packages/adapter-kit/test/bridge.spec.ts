@@ -41,8 +41,7 @@ const makeApp = () =>
 describe("@re-reduced/adapter-kit — query/mutate bridge", () => {
   const setup = () => {
     const queryClient: QueryClientLike = {
-      fetchQuery: ({ queryFn }) =>
-        queryFn({ signal: new AbortController().signal }),
+      fetchQuery: ({ queryFn }) => queryFn({ signal: new AbortController().signal }),
     };
     const invalidated: (readonly unknown[])[] = [];
     const mutationClient: MutationClientLike = {

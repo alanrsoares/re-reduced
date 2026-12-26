@@ -111,19 +111,13 @@ export type FormActions<
   setField: ActionSpec<S, SetFieldPayload<T>>;
   blurField: ActionSpec<S, FieldKey<T>>;
   setValues: ActionSpec<S, Partial<T>>;
-  setFieldError: ActionSpec<
-    S,
-    { readonly name: FieldKey<T>; readonly error: string | undefined }
-  >;
+  setFieldError: ActionSpec<S, { readonly name: FieldKey<T>; readonly error: string | undefined }>;
   setErrors: ActionSpec<
     S,
     { readonly errors: FieldErrors<T>; readonly formError?: string | undefined }
   >;
   setFormError: ActionSpec<S, string | undefined>;
-  setFieldValidating: ActionSpec<
-    S,
-    { readonly name: FieldKey<T>; readonly validating: boolean }
-  >;
+  setFieldValidating: ActionSpec<S, { readonly name: FieldKey<T>; readonly validating: boolean }>;
   _setFormValidating: ActionSpec<S, boolean>;
   touchAll: ActionSpec<S, void>;
   validateField: ActionSpec<S, FieldKey<T>>;
@@ -162,16 +156,10 @@ export type EmptyRecord = Record<never, never>;
 export interface FormContainerConfig<
   T extends Record<string, unknown>,
   ExtraS extends Record<string, unknown> = EmptyRecord,
-  ExtraR extends Record<
-    string,
-    ActionSpec<FormState<T> & ExtraS, unknown>
-  > = EmptyRecord,
+  ExtraR extends Record<string, ActionSpec<FormState<T> & ExtraS, unknown>> = EmptyRecord,
   ExtraD extends Record<string, () => unknown> = EmptyRecord,
   ExtraRS extends ReadonlyArray<
-    AnyReaction<
-      FormState<T> & ExtraS,
-      Actions<FormActions<T, FormState<T> & ExtraS> & ExtraR>
-    >
+    AnyReaction<FormState<T> & ExtraS, Actions<FormActions<T, FormState<T> & ExtraS> & ExtraR>>
   > = readonly [],
 > {
   readonly defaultValues: T;
@@ -205,6 +193,4 @@ export type AnyFormStore<T extends Record<string, unknown>> = Store<
 
 /** Extract the `Store` type from any `ContainerDef` (including `defineFormContainer`). */
 export type FormStoreOf<Def> =
-  Def extends ContainerDef<infer S, infer R, infer D, { kind: string }>
-    ? Store<S, R, D>
-    : never;
+  Def extends ContainerDef<infer S, infer R, infer D, { kind: string }> ? Store<S, R, D> : never;

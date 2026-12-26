@@ -23,9 +23,7 @@ function DraftInput() {
     <input
       data-testid="input"
       value={draft}
-      onInput={(e) =>
-        store.actions.draftChanged((e.target as HTMLInputElement).value)
-      }
+      onInput={(e) => store.actions.draftChanged((e.target as HTMLInputElement).value)}
     />
   );
 }
@@ -47,11 +45,7 @@ function Controls() {
   const store = Ctx.use();
   counts.controls += 1; // subscribes to nothing → should never re-render
   return (
-    <button
-      type="button"
-      data-testid="add"
-      onClick={() => store.actions.addItem("x")}
-    >
+    <button type="button" data-testid="add" onClick={() => store.actions.addItem("x")}>
       add
     </button>
   );

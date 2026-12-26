@@ -6,13 +6,7 @@ import type {
   StateSignals,
   Store,
 } from "@re-reduced/core";
-import {
-  createContext,
-  createElement,
-  type ReactNode,
-  useContext,
-  useMemo,
-} from "react";
+import { createContext, createElement, type ReactNode, useContext, useMemo } from "react";
 import {
   type DerivedValues,
   type UseContainerOptions,
@@ -30,6 +24,7 @@ import {
  * style), `Counter.useSelect(sel)` reads one slice, `Counter.useActions()` the
  * action map. `Counter.use()` still returns the raw Store for escape hatches.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a factory: five small hooks over one context
 export function createContainerContext<
   S extends Record<string, unknown>,
   R extends Record<string, ActionSpec<S, unknown>>,

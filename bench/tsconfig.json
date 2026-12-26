@@ -1,13 +1,11 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "noEmit": true,
-    "declaration": false,
+    "exactOptionalPropertyTypes": false,
     "rootDir": ".",
+    "lib": ["ES2022", "DOM"],
     "jsx": "react-jsx",
-    "types": ["bun", "react", "react-dom"],
-    "noUnusedLocals": false,
-    "noUnusedParameters": false
+    "types": ["bun", "react", "react-dom"]
   },
   "include": ["src", "test"]
 }

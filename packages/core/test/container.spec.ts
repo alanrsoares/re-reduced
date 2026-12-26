@@ -56,9 +56,7 @@ const makeApp = () => {
         (s) => s.count.value >= 3,
         () => storageSet("milestone", true),
       ),
-      fx.onAction("ping", (_p, { actions }) =>
-        timeout(15, () => actions.pinged()),
-      ),
+      fx.onAction("ping", (_p, { actions }) => timeout(15, () => actions.pinged())),
     ],
   });
   const store = createContainer(def, {
@@ -70,6 +68,7 @@ const makeApp = () => {
   return { store, backend };
 };
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a suite of small cases
 describe("@re-reduced/core — container", () => {
   it("re-renders only selectors whose slice changed (fine-grained)", () => {
     const { store } = makeApp();

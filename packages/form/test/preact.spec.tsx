@@ -23,9 +23,7 @@ describe("@re-reduced/form/preact", () => {
           <input
             aria-label="email"
             value={field.value}
-            onInput={(e) =>
-              field.onChange((e.target as HTMLInputElement).value)
-            }
+            onInput={(e) => field.onChange((e.target as HTMLInputElement).value)}
           />
         );
       }
@@ -37,9 +35,7 @@ describe("@re-reduced/form/preact", () => {
           <input
             aria-label="password"
             value={field.value}
-            onInput={(e) =>
-              field.onChange((e.target as HTMLInputElement).value)
-            }
+            onInput={(e) => field.onChange((e.target as HTMLInputElement).value)}
           />
         );
       }
@@ -58,9 +54,7 @@ describe("@re-reduced/form/preact", () => {
     fireEvent.input(getByLabelText("email"), {
       target: { value: "ada@preact.dev" },
     });
-    expect((getByLabelText("email") as HTMLInputElement).value).toBe(
-      "ada@preact.dev",
-    );
+    expect((getByLabelText("email") as HTMLInputElement).value).toBe("ada@preact.dev");
     expect(renders.email).toBe(2);
     expect(renders.password).toBe(1);
   });

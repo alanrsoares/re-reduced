@@ -24,6 +24,7 @@ export type ResultFieldDerivations<T extends Record<string, unknown>> = {
  * so editing a sibling field keeps the exact same `Result` reference and bails
  * out at the signal layer without notifying subscribers.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one derivation map, memoized per field
 export function withResultFields<
   S extends FormState<Record<string, unknown>>,
   R extends Record<string, ActionSpec<S, unknown>>,
@@ -35,8 +36,7 @@ export function withResultFields<
 ): ContainerDef<S, R, D & ResultFieldDerivations<S["values"]>, I> & {
   name: string;
 } {
-  const fieldKeys =
-    keys ?? (Object.keys(def.state.values) as Array<FieldKey<S["values"]>>);
+  const fieldKeys = keys ?? (Object.keys(def.state.values) as Array<FieldKey<S["values"]>>);
 
   return {
     ...def,
@@ -86,9 +86,7 @@ export function withResultFields<
         lastValues = values;
         lastErrors = errors;
         lastFormError = formError;
-        const hasFieldError = Object.values(errors).some(
-          (e) => e !== undefined,
-        );
+        const hasFieldError = Object.values(errors).some((e) => e !== undefined);
         lastFormRes =
           formError !== undefined || hasFieldError
             ? err({ fields: errors, form: formError })
@@ -152,10 +150,7 @@ export function toFormResult<
  * Adapt a sync `@onrails/result` parser/validator into a field validator for
  * `defineFormContainer`.
  */
-export function fromResultValidator<
-  V,
-  T extends Record<string, unknown> = Record<string, unknown>,
->(
+export function fromResultValidator<V, T extends Record<string, unknown> = Record<string, unknown>>(
   fn: (value: V, values: Readonly<T>) => ResultData<unknown, string>,
 ): (value: V, values: Readonly<T>) => string | undefined {
   return (value, values) => {
@@ -192,13 +187,8 @@ export function fromResultAsyncValidator<
 export function fromFormResultValidator<T extends Record<string, unknown>>(
   fn: (
     values: Readonly<T>,
-  ) => ResultData<
-    unknown,
-    Partial<Record<FieldKey<T>, string | undefined>> | string
-  >,
-): (
-  values: Readonly<T>,
-) => Partial<Record<FieldKey<T>, string | undefined>> | string | undefined {
+  ) => ResultData<unknown, Partial<Record<FieldKey<T>, string | undefined>> | string>,
+): (values: Readonly<T>) => Partial<Record<FieldKey<T>, string | undefined>> | string | undefined {
   return (values) => {
     const res = fn(values);
     return res._tag === "Err" ? res.error : undefined;
@@ -213,18 +203,11 @@ export function fromFormResultAsyncValidator<T extends Record<string, unknown>>(
   fn: (
     values: Readonly<T>,
     ctx: { readonly signal: AbortSignal },
-  ) => PromiseLike<
-    ResultData<
-      unknown,
-      Partial<Record<FieldKey<T>, string | undefined>> | string
-    >
-  >,
+  ) => PromiseLike<ResultData<unknown, Partial<Record<FieldKey<T>, string | undefined>> | string>>,
 ): (
   values: Readonly<T>,
   ctx: { readonly signal: AbortSignal },
-) => Promise<
-  Partial<Record<FieldKey<T>, string | undefined>> | string | undefined
-> {
+) => Promise<Partial<Record<FieldKey<T>, string | undefined>> | string | undefined> {
   return async (values, ctx) => {
     const res = await fn(values, ctx);
     return res._tag === "Err" ? res.error : undefined;

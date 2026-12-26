@@ -8,14 +8,7 @@ import {
   type StateSignals,
   type Store,
 } from "@re-reduced/core";
-import {
-  useEffect,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 
 export interface UseContainerOptions<S, R, I extends { kind: string }> {
   interpreters?: Interpreters<I, Actions<R>>;
@@ -35,10 +28,7 @@ export function useContainer<
   R extends Record<string, ActionSpec<S, unknown>>,
   D extends Record<string, () => unknown>,
   I extends { kind: string },
->(
-  def: ContainerDef<S, R, D, I>,
-  opts?: UseContainerOptions<S, R, I>,
-): Store<S, R, D> {
+>(def: ContainerDef<S, R, D, I>, opts?: UseContainerOptions<S, R, I>): Store<S, R, D> {
   const [store, setStore] = useState(() => createContainer(def, opts));
   const optsRef = useRef(opts);
   optsRef.current = opts;
@@ -122,6 +112,7 @@ interface ValueSource {
  * that touches every field and subscribes to all of them. Reads in event
  * handlers are free and never subscribe; `store.get(key)` works there too.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: the order of the effects is the algorithm
 export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
   store: Store<S, R, D>,
 ): S & DerivedValues<D> {
@@ -138,8 +129,7 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
   const [, rerender] = useReducer((n: number) => n + 1, 0);
 
   const sources = useMemo(
-    () =>
-      ({ ...store.$state, ...store.$derived }) as Record<string, ValueSource>,
+    () => ({ ...store.$state, ...store.$derived }) as Record<string, ValueSource>,
     [store],
   );
 
@@ -161,7 +151,7 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
         if (!s.live.has(k))
           s.live.set(
             k,
-            sources[k].subscribe(() => s.notify()),
+            (sources[k] as ValueSource).subscribe(() => s.notify()),
           );
       }
       for (const [k, unsub] of s.live) {
@@ -193,7 +183,7 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
     () => () => {
       let next: Record<string, unknown> | undefined;
       for (const k of tracked.current.keys()) {
-        const v = sources[k].peek();
+        const v = (sources[k] as ValueSource).peek();
         if (!Object.is(v, snap.current[k])) {
           next ??= { ...snap.current };
           next[k] = v;
@@ -218,7 +208,7 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
     let stale = false;
     for (const [k, v] of rendered) {
       snap.current[k] = v; // in place: a seed must not look like a change
-      if (!Object.is(sources[k].peek(), v)) stale = true;
+      if (!Object.is((sources[k] as ValueSource).peek(), v)) stale = true;
     }
     sync();
     if (stale) rerender();

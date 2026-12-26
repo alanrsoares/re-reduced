@@ -21,41 +21,36 @@ import type { BenchState } from "./_mitata";
 const FIELDS = [1, 4, 16, 64];
 
 // Build a container/store with `n` numeric fields; bump only the first.
-const mkState = (n: number): Record<string, number> =>
-  Object.fromEntries(Array.from({ length: n }, (_, i) => [`f${i}`, 0]));
+type Fields = Record<string, number> & { f0: number };
+const mkState = (n: number) =>
+  Object.fromEntries(Array.from({ length: n }, (_, i) => [`f${i}`, 0])) as Fields;
 
 let sink = 0;
 
 summary(() => {
-  bench(
-    "re-reduced · single-field bump · $n fields",
-    function* (state: BenchState) {
-      const n = state.get("n") as number;
-      const store = createContainer(
-        defineContainer(`c${n}`, {
-          state: mkState(n),
-          // partial return — change one key, the rest are untouched (ADR-0010)
-          actions: (on) => ({ inc: on((s) => ({ f0: s.f0 + 1 })) }),
-        }),
-      );
-      yield () => {
-        store.actions.inc();
-        sink += store.$state.f0.peek();
-      };
-    },
-  ).args("n", FIELDS);
+  bench("re-reduced · single-field bump · $n fields", function* (state: BenchState) {
+    const n = state.get("n") as number;
+    const store = createContainer(
+      defineContainer(`c${n}`, {
+        state: mkState(n),
+        // partial return — change one key, the rest are untouched (ADR-0010)
+        actions: (on) => ({ inc: on((s) => ({ f0: s.f0 + 1 })) }),
+      }),
+    );
+    yield () => {
+      store.actions.inc();
+      sink += store.$state.f0.peek();
+    };
+  }).args("n", FIELDS);
 
-  bench(
-    "zustand · single-field bump · $n fields",
-    function* (state: BenchState) {
-      const n = state.get("n") as number;
-      const store = createStore<Record<string, number>>(() => mkState(n));
-      yield () => {
-        store.setState((s) => ({ f0: s.f0 + 1 }));
-        sink += store.getState().f0;
-      };
-    },
-  ).args("n", FIELDS);
+  bench("zustand · single-field bump · $n fields", function* (state: BenchState) {
+    const n = state.get("n") as number;
+    const store = createStore<Fields>(() => mkState(n));
+    yield () => {
+      store.setState((s) => ({ f0: s.f0 + 1 }));
+      sink += store.getState().f0;
+    };
+  }).args("n", FIELDS);
 });
 
 await run();

@@ -8,14 +8,7 @@
 import { useSelect } from "@re-reduced/react";
 import { createContext, memo, type ReactNode, useContext } from "react";
 import { type Tally, useRenderTally } from "./life-metrics";
-import {
-  CELL_KEYS,
-  COLS,
-  cellKey,
-  emptyBoard,
-  type LifeState,
-  type LifeStore,
-} from "./life-store";
+import { CELL_KEYS, COLS, cellKey, emptyBoard, type LifeState, type LifeStore } from "./life-store";
 
 const gridStyle = { gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` };
 
@@ -56,14 +49,8 @@ type BoardProps = {
 };
 
 // ── re-reduced cell: subscribes to ONE cell signal → re-renders only on flip ──
-function RRCell({
-  store,
-  i,
-  stats,
-  onPaint,
-  pulse,
-}: BoardProps & { store: LifeStore; i: number }) {
-  const v = useSelect(store, (s) => s[cellKey(i)].value);
+function RRCell({ store, i, stats, onPaint, pulse }: BoardProps & { store: LifeStore; i: number }) {
+  const v = useSelect(store, (s) => s[cellKey(i)]?.value);
   const r = useRenderTally(stats);
   return <Cell alive={v === 1} i={i} onPaint={onPaint} pulse={pulse} r={r} />;
 }
@@ -95,22 +82,10 @@ export const RRBoard = memo(function RRBoard({
 function CtxCell({ i, stats, onPaint, pulse }: BoardProps & { i: number }) {
   const board = useContext(LifeCtx);
   const r = useRenderTally(stats);
-  return (
-    <Cell
-      alive={board[cellKey(i)] === 1}
-      i={i}
-      onPaint={onPaint}
-      pulse={pulse}
-      r={r}
-    />
-  );
+  return <Cell alive={board[cellKey(i)] === 1} i={i} onPaint={onPaint} pulse={pulse} r={r} />;
 }
 
-export const CtxBoard = memo(function CtxBoard({
-  stats,
-  onPaint,
-  pulse,
-}: BoardProps) {
+export const CtxBoard = memo(function CtxBoard({ stats, onPaint, pulse }: BoardProps) {
   return (
     <div className="ri-grid" style={gridStyle}>
       {CELL_KEYS.map((_, i) => (

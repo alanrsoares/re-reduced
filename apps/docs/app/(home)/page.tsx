@@ -53,9 +53,8 @@ export default function HomePage() {
           re-reduced
         </h1>
         <p className="mt-5 max-w-2xl text-balance text-lg text-fd-muted-foreground sm:text-xl">
-          Signal-backed state and effect containers for component-scoped logic.
-          Own your transitions and effect intent — and leave server state to
-          your data layer.
+          Signal-backed state and effect containers for component-scoped logic. Own your transitions
+          and effect intent — and leave server state to your data layer.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
@@ -82,9 +81,7 @@ export default function HomePage() {
       {/* code sample — file tabs live in the browser chrome bar; each panel is
           extracted from a type-checked module, hover types live */}
       <section className="w-full max-w-3xl pb-16 text-left">
-        <CodeTabs
-          tabs={examples.map(({ id, filename }) => ({ label: id, filename }))}
-        >
+        <CodeTabs tabs={examples.map(({ id, filename }) => ({ label: id, filename }))}>
           {examples.map(({ id, lang }) => (
             <TwoslashSnippet key={id} code={snippets[id].twoslash} lang={lang} />
           ))}
@@ -102,9 +99,7 @@ export default function HomePage() {
               <Icon className="size-5" />
             </div>
             <h2 className="mb-1.5 font-semibold">{title}</h2>
-            <p className="text-sm leading-relaxed text-fd-muted-foreground">
-              {body}
-            </p>
+            <p className="text-sm leading-relaxed text-fd-muted-foreground">{body}</p>
           </div>
         ))}
       </section>
@@ -116,14 +111,9 @@ export default function HomePage() {
 
       <p className="mb-16 text-center text-sm text-fd-muted-foreground">
         v1 (the Redux/redux-saga helper) is frozen and still published as{" "}
-        <code className="rounded bg-fd-secondary px-1.5 py-0.5 text-xs">
-          re-reduced@2
-        </code>
-        . v2 ships under the{" "}
-        <code className="rounded bg-fd-secondary px-1.5 py-0.5 text-xs">
-          @re-reduced/*
-        </code>{" "}
-        scope.
+        <code className="rounded bg-fd-secondary px-1.5 py-0.5 text-xs">re-reduced@2</code>. v2
+        ships under the{" "}
+        <code className="rounded bg-fd-secondary px-1.5 py-0.5 text-xs">@re-reduced/*</code> scope.
       </p>
     </main>
   );
