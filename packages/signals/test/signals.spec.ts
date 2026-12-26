@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { batch, computed, effect, signal } from "../src";
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a suite of small cases
 describe("@re-reduced/signals", () => {
   it("reads, writes, peeks, and uses Object.is equality", () => {
     const s = signal(1);

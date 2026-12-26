@@ -24,6 +24,7 @@ export type ResultFieldDerivations<T extends Record<string, unknown>> = {
  * so editing a sibling field keeps the exact same `Result` reference and bails
  * out at the signal layer without notifying subscribers.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one derivation map, memoized per field
 export function withResultFields<
   S extends FormState<Record<string, unknown>>,
   R extends Record<string, ActionSpec<S, unknown>>,

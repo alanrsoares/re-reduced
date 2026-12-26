@@ -112,6 +112,7 @@ interface ValueSource {
  * that touches every field and subscribes to all of them. Reads in event
  * handlers are free and never subscribe; `store.get(key)` works there too.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: the order of the effects is the algorithm
 export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
   store: Store<S, R, D>,
 ): S & DerivedValues<D> {

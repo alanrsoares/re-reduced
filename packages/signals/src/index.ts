@@ -189,6 +189,7 @@ class ComputedNode<T> implements ReadSignal<T>, SourceNode, SubscriberNode {
     this._deps.push({ source, version: source._version });
   }
 
+  // biome-ignore lint/complexity/noExcessiveLinesPerFunction: hot path: verify, recompute and relink in one pass
   _refresh(): void {
     if ((this._flags & COMPUTING) !== 0) {
       throw new Error("Cycle detected in computed signal");

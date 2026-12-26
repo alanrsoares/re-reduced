@@ -68,6 +68,7 @@ const makeApp = () => {
   return { store, backend };
 };
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a suite of small cases
 describe("@re-reduced/core — container", () => {
   it("re-renders only selectors whose slice changed (fine-grained)", () => {
     const { store } = makeApp();

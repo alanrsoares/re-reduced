@@ -23,7 +23,9 @@ const emailSchema: StandardSchemaV1<string, string> = {
   },
 };
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a suite of small cases
 describe("@re-reduced/form/react", () => {
+  // biome-ignore lint/complexity/noExcessiveLinesPerFunction: one component tree and its render counts
   it("isolates sibling field re-renders with useField", () => {
     const def = defineFormContainer("login", {
       defaultValues: { email: "", password: "" },

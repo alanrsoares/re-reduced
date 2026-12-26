@@ -10,6 +10,7 @@ const counter = defineContainer("c", {
 });
 const Ctx = createContainerContext(counter);
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a suite of small cases
 describe("@re-reduced/react — concurrent features", () => {
   afterEach(cleanup);
 

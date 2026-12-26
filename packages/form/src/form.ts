@@ -207,6 +207,7 @@ const applyFieldUpdate = <T extends Record<string, unknown>>(
  * `createContainerContext`, `createContainer`, and `createFormStore` /
  * `useFormContainer` (which auto-wire `createFormInterpreters()`).
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: the closure holds the private state of one form
 export function defineFormContainer<
   T extends Record<string, unknown>,
   ExtraS extends Record<string, unknown> = EmptyRecord,
@@ -252,6 +253,7 @@ export function defineFormContainer<
 
   return defineContainer(name, {
     state: mergedState,
+    // biome-ignore lint/complexity/noExcessiveLinesPerFunction: one map of all form actions
     actions: (on) => {
       const baseActions: FormActions<T, S> = {
         setField: on<SetFieldPayload<T>>(
@@ -519,6 +521,7 @@ export function defineFormContainer<
       return { ...baseDerived, ...extraDerived } as D;
     },
 
+    // biome-ignore lint/complexity/noExcessiveLinesPerFunction: one list of all form reactions
     effects: (fx) => {
       // Per-store counters prevent stale async validations or submits from
       // writing back after `reset()` or subsequent value mutations.
@@ -609,6 +612,7 @@ export function defineFormContainer<
         });
       };
 
+      // biome-ignore lint/complexity/noExcessiveLinesPerFunction: one async validation task, with its stale checks
       const scheduleFormAsync = (
         phase: "onChange" | "onBlur",
         ctx: {

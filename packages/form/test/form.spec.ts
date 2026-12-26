@@ -24,6 +24,7 @@ function makeStandardSchema<T>(check: (value: T) => StandardSchemaIssue[]): Stan
 
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a suite of small cases
 describe("@re-reduced/form core", () => {
   it("tracks values, dirty, touched, and reset", () => {
     const def = defineFormContainer("profile", {
@@ -66,6 +67,7 @@ describe("@re-reduced/form core", () => {
     store.destroy();
   });
 
+  // biome-ignore lint/complexity/noExcessiveLinesPerFunction: one form, from first input to submit
   it("validates with Standard Schema (Zod-compatible) on blur and submit", async () => {
     const signupSchema = makeStandardSchema<{
       email: string;

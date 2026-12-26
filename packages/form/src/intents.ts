@@ -63,6 +63,7 @@ export interface FormInterpretersOptions {
  *   cleanup closures in the container).
  * - Handles rejected promises so unexpected failures never become unhandled rejections.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: two interpreters share the pending-task state
 export function createFormInterpreters<A = Record<string, never>>(
   opts?: FormInterpretersOptions,
 ): Interpreters<FormIntent, A> {

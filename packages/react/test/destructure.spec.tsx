@@ -132,6 +132,7 @@ describe("useContainer — reads outside render", () => {
   });
 });
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a suite of small cases
 describe("useContainer — lazy subscriptions", () => {
   it("an unread derived value does not recompute", () => {
     let computes = 0;

@@ -17,6 +17,7 @@ import { create } from "zustand";
 const counts = { a: 0, b: 0 };
 afterEach(cleanup);
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a suite of small cases
 describe("partial-update render count", () => {
   it("re-reduced: only the changed slice's leaf re-renders", () => {
     const Ctx = createContainerContext(

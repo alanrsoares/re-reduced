@@ -24,6 +24,7 @@ import {
  * derived metrics. The control bar, the two boards, the metrics readout, and the
  * per-backend measurement plumbing each live in their own sibling module.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: demo page: one simulation loop and the markup it drives
 export function RenderInspector() {
   const rrRc = useRef<RecomputeCounter>({ count: 0 });
   const def = useMemo(() => defineLife(rrRc.current), []);

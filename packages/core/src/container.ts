@@ -187,6 +187,7 @@ export const defineContainer = <
     name: string;
   };
 
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: the closure holds the private state of one store
 export function createContainer<
   S extends Record<string, unknown>,
   R extends Record<string, ActionSpec<S, unknown>>,

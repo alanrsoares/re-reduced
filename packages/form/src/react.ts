@@ -133,6 +133,7 @@ export function useField<
 /**
  * Subscribe fine-grainedly to an array-typed form field with push/remove/insert/move/replace helpers.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one hook: a selector and its bound actions
 export function useArrayField<
   S extends FormState<Record<string, unknown>>,
   R extends Record<

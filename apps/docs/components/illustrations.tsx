@@ -63,6 +63,7 @@ function Figure({ caption, children }: { caption: string; children: ReactNode })
  * Shows an action returning a partial key `{ count }`, updating only `$count`,
  * while sibling signals and components stay untouched.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one static SVG drawing
 export function PerFieldSignalsIllustration() {
   const accent = "#EF5C4C";
   // Signal rows and subscriber rows share y-centers, so the hot path
@@ -369,6 +370,7 @@ export function PerFieldSignalsIllustration() {
  * Shows the dashed purity boundary between pure container transitions/reactions
  * and the adapter's interpreters performing I/O and dispatching results back.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one static SVG drawing
 export function EffectsLoopIllustration() {
   return (
     <Figure caption="Containers emit plain-data intents across the purity boundary; interpreters run I/O and feed results back as actions.">
@@ -675,6 +677,7 @@ export function EffectsLoopIllustration() {
 /**
  * Multi-Renderer — One Container Definition powering React, Preact, and headless runtimes.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one static SVG drawing
 export function MultiRendererIllustration() {
   return (
     <Figure caption="One framework-agnostic Container Definition runs unchanged across React, Preact, and headless runtimes.">
@@ -843,6 +846,7 @@ export function MultiRendererIllustration() {
 /**
  * Local-first to Lifted — Component-scoped Store vs Provider subtree.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one static SVG drawing
 export function LocalToLiftedIllustration() {
   return (
     <Figure caption="Start local with useContainer; lift to a subtree with createContainerContext when siblings need the same Store.">
@@ -1081,6 +1085,7 @@ export function LocalToLiftedIllustration() {
 /**
  * Testing — 4-layer testing stack showing why most tests need zero DOM.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: one static SVG drawing
 export function TestingStackIllustration() {
   return (
     <Figure caption="Most behavior lives in the pure core and tests without a DOM; renderer tests stay thin.">

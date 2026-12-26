@@ -24,6 +24,7 @@ import {
  * style), `Counter.useSelect(sel)` reads one slice, `Counter.useActions()` the
  * action map. `Counter.use()` still returns the raw Store for escape hatches.
  */
+// biome-ignore lint/complexity/noExcessiveLinesPerFunction: a factory: five small hooks over one context
 export function createContainerContext<
   S extends Record<string, unknown>,
   R extends Record<string, ActionSpec<S, unknown>>,
