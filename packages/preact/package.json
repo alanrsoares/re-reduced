@@ -1,6 +1,6 @@
 {
   "name": "@re-reduced/preact",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Preact bindings for re-reduced (fine-grained signal hooks).",
   "repository": {
     "type": "git",

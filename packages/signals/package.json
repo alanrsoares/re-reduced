@@ -1,6 +1,6 @@
 {
   "name": "@re-reduced/signals",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Zero-dependency push-pull signal engine for re-reduced.",
   "repository": {
     "type": "git",
