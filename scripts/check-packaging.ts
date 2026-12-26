@@ -5,7 +5,7 @@
  * It packs each package as a release does, then checks the tarball, not the
  * source tree: publint, attw, stale files, exports and build entries that do
  * not match. Last, it installs each tarball on its own outside the repo and loads
- * each JS entry point in Node, as ESM and as CJS.
+ * each JS entry point in Node, as ESM and as CJS. Bun-only packages load in Bun.
  */
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -44,9 +44,15 @@ const resolveTarget = (entry: Exports, conditions: readonly string[]): string | 
   return null;
 };
 
+const isBunOnly = ({ engines }: Manifest): boolean => Boolean(engines?.bun && !engines.node);
+
+/** Bun loads the TypeScript source that a Bun-only package ships. */
+const bunEntries = (manifest: Manifest): string[] =>
+  Object.keys(subpaths(manifest)).map((subpath) => manifest.name + subpath.slice(1));
+
 /** Import specifiers that Node can load. Empty for grit-only, ReScript and Bun-only packages. */
 export const nodeEntries = (manifest: Manifest, system: "import" | "require"): string[] => {
-  if (manifest.engines?.bun && !manifest.engines.node) return [];
+  if (isBunOnly(manifest)) return [];
   return Object.entries(subpaths(manifest))
     .filter(([, entry]) =>
       /\.[cm]?js$/.test(resolveTarget(entry, ["node", system, "default"]) ?? ""),
@@ -153,7 +159,7 @@ const loader = (load: "import" | "require") => `(async () => {
 const optionalPeers = ({ peerDependencies, peerDependenciesMeta }: Manifest) =>
   Object.entries(peerDependencies ?? {}).filter(([name]) => peerDependenciesMeta?.[name]?.optional);
 
-/** Installs one package and loads its entry points in Node. */
+/** Installs one package and loads its entry points, in Bun when Node cannot. */
 const checkConsumer = async (
   manifest: Manifest,
   withOptional: boolean,
@@ -177,19 +183,21 @@ const checkConsumer = async (
   const install = await $`bun install`.cwd(cwd).nothrow().quiet();
   if (install.exitCode !== 0) return [`${label}: install failed:\n${install.stderr}`];
 
+  const runtime = isBunOnly(manifest) ? "Bun" : "Node";
   const runs = [
     { system: "import", file: "load.mjs" },
     { system: "require", file: "load.cjs" },
   ] as const;
   const failures = await Promise.all(
     runs.map(async ({ system, file }) => {
+      const entries = runtime === "Bun" ? bunEntries(manifest) : nodeEntries(manifest, system);
       // An optional peer can serve a subpath, but the main entry must load without it.
-      const ids = nodeEntries(manifest, system).filter((id) => withOptional || id === name);
+      const ids = entries.filter((id) => withOptional || id === name);
       if (!ids.length) return [];
       await Bun.write(join(cwd, file), loader(system));
-      const run = await $`node ${file} ${ids}`.cwd(cwd).nothrow().quiet();
+      const run = await $`${runtime.toLowerCase()} ${file} ${ids}`.cwd(cwd).nothrow().quiet();
       if (run.exitCode === 0) return [];
-      return [`${label}: ${system} in Node failed:\n${run.stdout}${run.stderr}`];
+      return [`${label}: ${system} in ${runtime} failed:\n${run.stdout}${run.stderr}`];
     }),
   );
   return failures.flat();
@@ -235,7 +243,7 @@ const main = async (): Promise<number> => {
     }
     const failures = await checkConsumers(packed, temporary);
     for (const failure of failures) console.error(`✖ ${failure}`);
-    if (!failures.length) console.log("✓ each tarball installs on its own and loads in Node");
+    if (!failures.length) console.log("✓ each tarball installs on its own and loads");
     return failures.length + results.flatMap(({ problems }) => problems).length;
   } finally {
     rmSync(temporary, { recursive: true, force: true });

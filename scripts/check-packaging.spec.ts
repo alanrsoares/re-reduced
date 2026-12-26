@@ -108,6 +108,7 @@ test("checkConsumers proves each package with only what it declares", async () =
       { index: ["declared", "base"] },
       { dependencies: { "@t/declared": "^1.0.0" } },
     ),
+    await packFixture("bun-only", { index: ["base"] }, { engines: { bun: ">=1" } }),
     await packFixture("subpath", { index: [], sub: ["base"] }, optional),
     await packFixture("main", { index: ["base"] }, optional),
   ];
@@ -117,6 +118,8 @@ test("checkConsumers proves each package with only what it declares", async () =
     "@t/undeclared: require in Node failed",
     "@t/transitive: import in Node failed",
     "@t/transitive: require in Node failed",
+    "@t/bun-only: import in Bun failed",
+    "@t/bun-only: require in Bun failed",
     "@t/main without its optional peers: import in Node failed",
     "@t/main without its optional peers: require in Node failed",
   ]);
