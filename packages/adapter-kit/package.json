@@ -39,6 +39,7 @@
   ],
   "scripts": {
     "build": "tsdown src/index.ts --format esm,cjs --dts --clean",
+    "clean": "rm -rf dist",
     "typecheck": "tsc -p tsconfig.test.json",
     "prepack": "node ../../scripts/swap-publish-fields.mjs prepack",
     "postpack": "node ../../scripts/swap-publish-fields.mjs postpack"

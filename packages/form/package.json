@@ -81,6 +81,7 @@
   ],
   "scripts": {
     "build": "tsdown src/index.ts src/react.ts src/preact.ts src/onrails.ts --format esm,cjs --dts --clean",
+    "clean": "rm -rf dist",
     "typecheck": "tsc -p tsconfig.test.json",
     "test": "bun test",
     "prepack": "node ../../scripts/swap-publish-fields.mjs prepack",

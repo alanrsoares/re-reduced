@@ -19,17 +19,21 @@
     }
   },
   "scripts": {
-    "prepare": "lefthook install",
-    "lint": "biome check .",
-    "lint:fix": "biome check --write .",
-    "typecheck": "bun run --filter '*' typecheck",
-    "test": "bun test --isolate",
     "build": "bun run --filter './packages/*' build",
+    "check": "bun run build && bun run --parallel lint typecheck test && bun run check:packaging",
+    "check:packaging": "bun run scripts/check-packaging.ts",
+    "clean": "bun run --filter './packages/*' clean",
     "docs": "bun run --filter @re-reduced/docs dev",
-    "check": "bun run lint && bun run typecheck && bun run test",
+    "docs:build": "bun run --filter @re-reduced/docs build",
+    "format": "biome format --write .",
+    "lint": "biome check . --error-on-warnings",
+    "lint:fix": "biome check --write . --error-on-warnings",
+    "test": "bun test --isolate",
+    "typecheck": "bun run --filter '*' typecheck && tsc -p scripts",
     "changeset": "changeset",
-    "version": "changeset version",
-    "release": "bun run build && changeset publish"
+    "version": "changeset version && bun install --lockfile-only",
+    "release": "bun run scripts/publish.ts",
+    "prepare": "lefthook install"
   },
   "repository": {
     "type": "git",
@@ -38,12 +42,14 @@
   "author": "Alan Soares <alanrsoars@gmail.com>",
   "license": "MIT",
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
     "@biomejs/biome": "catalog:",
     "@changesets/cli": "^3.2.0",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@types/bun": "^1.5.0",
     "lefthook": "^2.3.3",
+    "publint": "^0.3.25",
     "tsdown": "^0.23.10",
     "typescript": "catalog:"
   }
