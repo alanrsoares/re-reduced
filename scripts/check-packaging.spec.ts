@@ -1,5 +1,11 @@
 import { expect, test } from "bun:test";
-import { badInternalRanges, nodeEntries, staleFiles, unexportedEntries } from "./check-packaging";
+import {
+  badInternalRanges,
+  nodeEntries,
+  staleFiles,
+  unbuiltExports,
+  unexportedEntries,
+} from "./check-packaging";
 
 const dual = {
   name: "@t/dual",
@@ -35,6 +41,12 @@ test("nodeEntries skips packages that Node cannot load", () => {
 test("unexportedEntries finds a build entry that no export reaches", () => {
   expect(unexportedEntries(dual, ["src/index.ts", "src/api/run.ts"])).toEqual([]);
   expect(unexportedEntries(dual, ["src/extra.ts"])).toEqual(["src/extra.ts"]);
+});
+
+test("unbuiltExports finds an export that no build entry makes", () => {
+  expect(unbuiltExports(dual, ["src/index.ts", "src/api/run.ts"])).toEqual([]);
+  expect(unbuiltExports(dual, ["src/index.ts"])).toEqual(["./dist/api/run.js"]);
+  expect(unbuiltExports(dual, [])).toEqual([]);
 });
 
 test("staleFiles finds tests and old build output", () => {

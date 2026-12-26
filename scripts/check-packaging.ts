@@ -3,8 +3,8 @@
  * Packaging gate for every publishable package. Runs after `build`.
  *
  * It packs each package as a release does, then checks the tarball, not the
- * source tree: publint, attw, stale files, build entries that no export
- * reaches. Last, it installs all tarballs together outside the repo and loads
+ * source tree: publint, attw, stale files, exports and build entries that do
+ * not match. Last, it installs all tarballs together outside the repo and loads
  * each JS entry point in Node, as ESM and as CJS.
  */
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
@@ -66,6 +66,15 @@ export const unexportedEntries = (manifest: Manifest, entries: readonly string[]
   return entries.filter((entry) => !exported.has(moduleKey(entry)));
 };
 
+/** Exported files that the bundler does not build. Only an old dist can still hold them. */
+export const unbuiltExports = (manifest: Manifest, entries: readonly string[]): string[] => {
+  if (!entries.length) return [];
+  const built = new Set(entries.map(moduleKey));
+  return Object.values(subpaths(manifest))
+    .flatMap(allTargets)
+    .filter((target) => /^\.\/dist\/.*\.[cm]?js$/.test(target) && !built.has(moduleKey(target)));
+};
+
 /** From tsup.config.ts, or from the arguments of the build script (tsdown). */
 const bundlerEntries = async ({ dir, manifest }: Package): Promise<string[]> => {
   const config = join(dir, "tsup.config.ts");
@@ -104,6 +113,7 @@ const packAll = async (packages: readonly Package[], destination: string): Promi
 const checkTarball = async (pkg: Packed, versions: ReadonlyMap<string, string>) => {
   const bin = join(ROOT, "node_modules/.bin");
   const forNode = nodeEntries(pkg.manifest, "import").length > 0;
+  const entries = await bundlerEntries(pkg);
   const tools = await Promise.all([
     $`${bin}/publint run ${pkg.tarball} --strict`.nothrow().quiet(),
     // node16: node10 resolution cannot see `exports` subpaths at all.
@@ -114,8 +124,11 @@ const checkTarball = async (pkg: Packed, versions: ReadonlyMap<string, string>) 
     // npm matches it with the GitHub repo that publishes, and refuses the release without it.
     ...(pkg.manifest.repository?.url ? [] : ["has no repository.url"]),
     ...staleFiles(pkg.files).map((file) => `ships ${file}: stale build output or a test`),
-    ...unexportedEntries(pkg.manifest, await bundlerEntries(pkg)).map(
+    ...unexportedEntries(pkg.manifest, entries).map(
       (entry) => `builds ${entry}, but no export reaches it`,
+    ),
+    ...unbuiltExports(pkg.manifest, entries).map(
+      (target) => `exports ${target}, but no build entry makes it`,
     ),
     ...badInternalRanges(pkg.manifest, versions).map(
       (range) => `needs ${range}, which the version in this repo does not satisfy`,
