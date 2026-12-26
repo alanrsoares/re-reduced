@@ -1,0 +1,3 @@
+# Register happy-dom globals when running `bun test` from packages/react.
+[test]
+preload = ["./test/happydom.ts"]

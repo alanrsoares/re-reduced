@@ -46,7 +46,7 @@ Conventional Commits, and the scope is required: a folder name in `packages/`, o
 
 - `bun:test`, in `test/*.spec.ts` or `.spec.tsx` of each package. The specs of `biome-plugin` are in `src/`.
 - `bun run test` uses `--isolate`: the React and Preact testing libraries share one `@testing-library/dom`, and overwrite its `act` wrapper.
-- Run tests from the root. Its `bunfig.toml` preloads happy-dom, and `packages/react` and `packages/preact` have no preload of their own.
+- Run tests from the root, or in one package. Bun reads only the `bunfig.toml` of the current folder, so a package with DOM tests has its own happy-dom preload.
 - Type tests use `ts-expect` in a function that nothing calls. `tsconfig.test.json` includes them, and `bun run typecheck` checks them.
 - Render-count tests protect the fine-grained updates. Do not raise a count to make one pass.
 
