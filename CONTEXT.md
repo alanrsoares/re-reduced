@@ -21,11 +21,11 @@ An auto-tracked computed value read off state. Recomputes only when the signals 
 _Avoid_: computed (overloaded), getter, selector (a selector is the _read_ of a derivation/state at the renderer edge).
 
 **Signal Engine**:
-The third-party reactive primitive library powering reactivity (e.g. `@preact/signals-core`, `alien-signals`).
+The reactive primitives that power a Store. `@re-reduced/signals` ships its own zero-dependency engine (ADR-0012).
 _Avoid_: reactive core, observable lib.
 
 **Signal Façade**:
-`@re-reduced/signals` — the internal uniform wrapper over the Signal Engine that keeps the engine swappable. Core and adapters program against the façade, not the engine directly.
+The public API of `@re-reduced/signals`: `signal`, `computed`, `effect` and `batch`. Core and adapters program against it, so the Signal Engine stays swappable.
 _Avoid_: signal wrapper, shim.
 
 **Adapter**:

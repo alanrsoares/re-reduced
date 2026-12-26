@@ -93,9 +93,10 @@ This repository is a Bun workspaces monorepo:
 ```bash
 bun install
 bun run docs    # start the local documentation site
-bun run check   # lint + typecheck + tests
-bun run build   # build publishable packages
+bun run check   # build, lint, typecheck, tests and packaging: the same gate as CI
 ```
+
+[`AGENTS.md`](./AGENTS.md) has the rules for contributors.
 
 ## License
 
