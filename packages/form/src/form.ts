@@ -534,8 +534,7 @@ export function defineFormContainer<
       const formAsyncOwnedFields = new Map<string, Set<FieldKey<T>>>();
       let nextToken = 0;
 
-      const formActionsOf = (actions: Actions<R>) =>
-        actions as unknown as Actions<FormActions<T, S>>;
+      const formActionsOf = (actions: Actions<R>): Actions<FormActions<T, S>> => actions;
 
       const bumpFields = (fields: ReadonlyArray<FieldKey<T>>) => {
         valuesVersion += 1;
@@ -808,7 +807,7 @@ export function defineFormContainer<
       const extraReactions = config.effects ? config.effects(fx) : [];
       return [...baseReactions, ...extraReactions] as ReadonlyArray<Reaction<S, Actions<R>, I>>;
     },
-  }) as unknown as ContainerDef<S, R, D, I> & { name: string };
+  });
 }
 
 export type ExtraInterpreters<I extends { kind: string }, A> = [Exclude<I, FormIntent>] extends [
@@ -836,7 +835,7 @@ export function createFormStore<
   const mergedInterpreters = {
     ...createFormInterpreters<Actions<R>>(),
     ...(opts?.interpreters ?? {}),
-  } as unknown as Interpreters<I, Actions<R>>;
+  } as Interpreters<I, Actions<R>>;
 
   return createContainer(def, {
     ...opts,

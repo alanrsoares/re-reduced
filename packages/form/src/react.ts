@@ -56,7 +56,7 @@ export function useFormContainer<
     const interpreters = {
       ...createFormInterpreters<Actions<R>>(),
       ...(o?.interpreters ?? {}),
-    } as unknown as Interpreters<I, Actions<R>>;
+    } as Interpreters<I, Actions<R>>;
     return {
       ...o,
       interpreters,
