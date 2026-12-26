@@ -2,7 +2,6 @@
   "extends": ["./biome.base.json"],
   "files": {
     "includes": [
-      "!!**/.claude",
       "!!packages/biome-plugin/biome.json",
       "!packages/biome-plugin/fixtures",
       "!apps/docs/lib/snippets.generated.ts"
