@@ -14,7 +14,7 @@ re-reduced is a typed, signal-backed state and effect container for component-sc
 
 - **Bun** only, at the version in `packageManager`. No npm, yarn or pnpm. The one exception is `npm publish`, in `scripts/publish.ts`.
 - **Biome** for lint and format: `biome.base.json` is the shared base, `biome.json` holds the overrides of this repo.
-- **TypeScript** strict, from `tsconfig.base.json`. `exactOptionalPropertyTypes` is off outside `signals`: it reports 10 errors, and the fix would widen published types.
+- **TypeScript** strict, from `tsconfig.base.json`, with `exactOptionalPropertyTypes`. If an optional property can hold `undefined`, write `x?: T | undefined`. Only `apps/docs` has a separate config, without that option.
 - **Lefthook** installs the hooks on `bun install`: `pre-commit` formats and lints staged files, `commit-msg` removes AI co-author trailers and runs commitlint, `pre-push` runs `bun run check`.
 
 ## Commands
@@ -46,7 +46,7 @@ Conventional Commits, and the scope is required: a folder name in `packages/`, o
 
 - `bun:test`, in `test/*.spec.ts` or `.spec.tsx` of each package. The specs of `biome-plugin` are in `src/`.
 - `bun run test` uses `--isolate`: the React and Preact testing libraries share one `@testing-library/dom`, and overwrite its `act` wrapper.
-- Run tests from the root. Its `bunfig.toml` preloads happy-dom, and `packages/react` and `packages/preact` have no preload of their own.
+- Run tests from the root, or in one package. Bun reads only the `bunfig.toml` of the current folder, so a package with DOM tests has its own happy-dom preload.
 - Type tests use `ts-expect` in a function that nothing calls. `tsconfig.test.json` includes them, and `bun run typecheck` checks them.
 - Render-count tests protect the fine-grained updates. Do not raise a count to make one pass.
 

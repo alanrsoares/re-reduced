@@ -195,7 +195,7 @@ export function createContainer<
   I extends { kind: string },
 >(
   def: ContainerDef<S, R, D, I>,
-  opts?: { interpreters?: Interpreters<I, Actions<R>>; init?: Partial<S> },
+  opts?: { interpreters?: Interpreters<I, Actions<R>>; init?: Partial<S> | undefined },
 ): Store<S, R, D> {
   const initial = { ...def.state, ...opts?.init };
   const controller = new AbortController();
@@ -215,10 +215,7 @@ export function createContainer<
   const snapshot = (): S => ({ ...mirror }) as S;
   const read = <K extends keyof S>(key: K): S[K] => mirror[key as string] as S[K];
 
-  const interpreters = (opts?.interpreters ?? {}) as unknown as Record<
-    string,
-    Interpreter<I, Actions<R>>
-  >;
+  const interpreters = (opts?.interpreters ?? {}) as Record<string, Interpreter<I, Actions<R>>>;
   const runIntent = (intent: I) => {
     const interpret = interpreters[intent.kind];
     if (!interpret) throw new Error(`no interpreter for intent kind "${intent.kind}"`);
@@ -269,6 +266,7 @@ export function createContainer<
   const api: Store<S, R, D> = {
     $state: $state as StateSignals<S>,
     $derived: $derived as DerivedSignals<D>,
+    // Built from the keys of R, but TypeScript sees string keys and unknown payloads.
     actions: actions as unknown as Actions<R>,
     get destroyed() {
       return destroyed;
@@ -328,7 +326,7 @@ export function createContainer<
         predicate: () => true,
         run,
       }),
-    } as unknown as EffectBuilder<S, keyof R & string, Actions<R>>;
+    } as EffectBuilder<S, keyof R & string, Actions<R>>;
 
     const reactions = def.effects(fx) as ReadonlyArray<Reaction<S, Actions<R>, I>>;
     const starters: Array<() => void> = [];

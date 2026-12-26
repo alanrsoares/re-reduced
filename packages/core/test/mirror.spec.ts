@@ -50,7 +50,6 @@ describe("@re-reduced/core — state mirror + partial returns", () => {
     store.$state.b.subscribe(() => {
       bWrites += 1;
     });
-    bWrites = 0; // ignore the immediate subscribe call
     store.actions.bumpA(); // touches a, not b
     expect(bWrites).toBe(0);
   });

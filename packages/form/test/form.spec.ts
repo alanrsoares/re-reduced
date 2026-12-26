@@ -376,7 +376,7 @@ describe("@re-reduced/form core", () => {
             ? { value: v }
             : { issues: [{ message: "Required" }] },
       },
-    }) as unknown as StandardSchemaV1<string, string>;
+    });
 
     const protoKeySchema = makeStandardSchema<{ toString: string }>((v) =>
       v.toString === "" ? [{ message: "toString required", path: ["toString"] }] : [],
