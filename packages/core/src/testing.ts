@@ -50,6 +50,7 @@ export function createTestStore<
   });
   const store = createContainer(def, {
     init: opts?.init,
+    // The Proxy answers for every kind, but its type has string keys, not the kinds of I.
     interpreters: interpreters as unknown as Interpreters<I, Actions<R>>,
   });
   return Object.assign(store, {
