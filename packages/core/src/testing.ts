@@ -42,7 +42,7 @@ export function createTestStore<
   const intents: I[] = [];
   const real = (opts?.interpreters ?? {}) as Record<string, Interpreter<I, Actions<R>> | undefined>;
   // The container looks interpreters up by kind, so a Proxy answers for any kind.
-  const interpreters = new Proxy({} as Record<string, Interpreter<I, Actions<R>>>, {
+  const interpreters = new Proxy({} as Interpreters<I, Actions<R>>, {
     get: (_t, kind) => (intent: I, ctx: InterpCtx<Actions<R>>) => {
       intents.push(intent);
       return real[kind as string]?.(intent, ctx);
@@ -50,8 +50,7 @@ export function createTestStore<
   });
   const store = createContainer(def, {
     init: opts?.init,
-    // The Proxy answers for every kind, but its type has string keys, not the kinds of I.
-    interpreters: interpreters as unknown as Interpreters<I, Actions<R>>,
+    interpreters,
   });
   return Object.assign(store, {
     intents,
