@@ -15,4 +15,4 @@ Support projects that use `exactOptionalPropertyTypes`. These optional fields ac
 
 Nothing changes in a project that does not use that option.
 
-In a project that uses it, a type of your own that receives a whole intent must also accept `undefined` in these fields. The old types did not show that the value can be `undefined`.
+In a project that uses it, code that takes a whole intent must now allow for `undefined` in these fields. You can get a new type error in a type of your own, after `"onError" in intent`, or with `Required<QueryIntent>`. The old types did not show that the value can be `undefined`.
