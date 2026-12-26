@@ -150,7 +150,7 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
         if (!s.live.has(k))
           s.live.set(
             k,
-            sources[k].subscribe(() => s.notify()),
+            (sources[k] as ValueSource).subscribe(() => s.notify()),
           );
       }
       for (const [k, unsub] of s.live) {
@@ -182,7 +182,7 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
     () => () => {
       let next: Record<string, unknown> | undefined;
       for (const k of tracked.current.keys()) {
-        const v = sources[k].peek();
+        const v = (sources[k] as ValueSource).peek();
         if (!Object.is(v, snap.current[k])) {
           next ??= { ...snap.current };
           next[k] = v;
@@ -207,7 +207,7 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
     let stale = false;
     for (const [k, v] of rendered) {
       snap.current[k] = v; // in place: a seed must not look like a change
-      if (!Object.is(sources[k].peek(), v)) stale = true;
+      if (!Object.is((sources[k] as ValueSource).peek(), v)) stale = true;
     }
     sync();
     if (stale) rerender();

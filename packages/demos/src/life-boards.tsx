@@ -50,7 +50,7 @@ type BoardProps = {
 
 // ── re-reduced cell: subscribes to ONE cell signal → re-renders only on flip ──
 function RRCell({ store, i, stats, onPaint, pulse }: BoardProps & { store: LifeStore; i: number }) {
-  const v = useSelect(store, (s) => s[cellKey(i)].value);
+  const v = useSelect(store, (s) => s[cellKey(i)]?.value);
   const r = useRenderTally(stats);
   return <Cell alive={v === 1} i={i} onPaint={onPaint} pulse={pulse} r={r} />;
 }

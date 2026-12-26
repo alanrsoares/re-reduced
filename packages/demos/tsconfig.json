@@ -1,9 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "exactOptionalPropertyTypes": false,
     "rootDir": "./src",
+    "lib": ["ES2022", "DOM"],
     "jsx": "react-jsx",
-    "noEmit": true,
     "types": ["react"]
   },
   "include": ["src"]

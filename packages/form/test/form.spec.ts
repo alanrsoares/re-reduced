@@ -251,8 +251,8 @@ describe("@re-reduced/form core", () => {
     await delay(60);
 
     expect(seen.map((s) => s.value)).toEqual(["taken", "free"]);
-    expect(seen[0].aborted).toBe(true);
-    expect(seen[1].aborted).toBe(false);
+    expect(seen[0]?.aborted).toBe(true);
+    expect(seen[1]?.aborted).toBe(false);
     expect(store.get("errors").username).toBeUndefined();
     expect(store.$derived.isValidating.value).toBe(false);
 

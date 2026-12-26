@@ -240,11 +240,14 @@ export function createContainer<
       // Hand the live mirror as `prev` (read-only by contract — see ActionSpec).
       // The reducer returns only the changed keys; write those signals + keep the
       // mirror in lockstep so it stays an accurate shadow of state.
-      const next = specs[key].reduce(mirror as S, payload) as Record<string, unknown>;
+      const next = (specs[key] as ActionSpec<S, unknown>).reduce(mirror as S, payload) as Record<
+        string,
+        unknown
+      >;
       batch(() => {
         for (const k of Object.keys(next)) {
           if (!Object.is(next[k], mirror[k])) {
-            $state[k].value = next[k];
+            ($state[k] as WriteSignal<unknown>).value = next[k];
             mirror[k] = next[k];
           }
         }
@@ -256,7 +259,9 @@ export function createContainer<
   const $derived = {} as Record<string, ReadSignal<unknown>>;
   if (def.derive) {
     const builders = def.derive($state as StateSignals<S>);
-    for (const key of Object.keys(builders)) $derived[key] = computed(builders[key]);
+    for (const key of Object.keys(builders)) {
+      $derived[key] = computed(builders[key] as () => unknown);
+    }
   }
 
   let destroyed = false;
