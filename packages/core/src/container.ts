@@ -195,7 +195,7 @@ export function createContainer<
   I extends { kind: string },
 >(
   def: ContainerDef<S, R, D, I>,
-  opts?: { interpreters?: Interpreters<I, Actions<R>>; init?: Partial<S> },
+  opts?: { interpreters?: Interpreters<I, Actions<R>>; init?: Partial<S> | undefined },
 ): Store<S, R, D> {
   const initial = { ...def.state, ...opts?.init };
   const controller = new AbortController();

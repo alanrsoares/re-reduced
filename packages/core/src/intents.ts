@@ -12,7 +12,7 @@ export interface QueryIntent {
   readonly key: readonly unknown[];
   readonly run: (signal: AbortSignal) => Promise<unknown>;
   readonly onData: (data: unknown) => void;
-  readonly onError?: (error: unknown) => void;
+  readonly onError?: ((error: unknown) => void) | undefined;
 }
 export interface TimeoutIntent {
   readonly kind: "timeout";

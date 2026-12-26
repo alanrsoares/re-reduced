@@ -12,7 +12,7 @@ import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore 
 
 export interface UseContainerOptions<S, R, I extends { kind: string }> {
   interpreters?: Interpreters<I, Actions<R>>;
-  init?: Partial<S>;
+  init?: Partial<S> | undefined;
 }
 
 /**

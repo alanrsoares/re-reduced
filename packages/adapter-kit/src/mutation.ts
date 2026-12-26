@@ -8,9 +8,9 @@ import type { InterpCtx } from "@re-reduced/core";
 export interface MutationIntent {
   readonly kind: "mutate";
   readonly run: (signal: AbortSignal) => Promise<unknown>;
-  readonly onSuccess?: (data: unknown) => void;
-  readonly onError?: (error: unknown) => void;
-  readonly invalidates?: readonly (readonly unknown[])[];
+  readonly onSuccess?: ((data: unknown) => void) | undefined;
+  readonly onError?: ((error: unknown) => void) | undefined;
+  readonly invalidates?: readonly (readonly unknown[])[] | undefined;
 }
 
 export const mutate = <T>(spec: {

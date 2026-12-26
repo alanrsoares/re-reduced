@@ -8,10 +8,10 @@ export interface FormValidateAsyncIntent {
   readonly kind: "formValidateAsync";
   /** Deduplication & cancellation key (e.g. "field:email" or "form:onChange"). */
   readonly key: string;
-  readonly debounceMs?: number;
+  readonly debounceMs?: number | undefined;
   readonly run: (signal: AbortSignal) => Promise<void>;
   /** Optional hook called when this task is cancelled before completion. */
-  readonly onCancel?: () => void;
+  readonly onCancel?: (() => void) | undefined;
 }
 
 /**
@@ -26,7 +26,7 @@ export type FormIntent = FormValidateAsyncIntent | FormSubmitIntent;
 
 export const formValidateAsync = (spec: {
   key: string;
-  debounceMs?: number;
+  debounceMs?: number | undefined;
   run: (signal: AbortSignal) => Promise<void>;
   onCancel?: () => void;
 }): FormValidateAsyncIntent => ({
@@ -43,7 +43,7 @@ export const formSubmit = (run: (signal: AbortSignal) => Promise<void>): FormSub
 });
 
 interface PendingTask {
-  timer?: ReturnType<typeof setTimeout>;
+  timer?: ReturnType<typeof setTimeout> | undefined;
   controller: AbortController;
   dispose: (cancelled: boolean) => void;
 }
