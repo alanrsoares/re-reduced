@@ -15,7 +15,7 @@ re-reduced is a typed, signal-backed state and effect container for component-sc
 - **Bun** only, at the version in `packageManager`. No npm, yarn or pnpm. The one exception is `npm publish`, in `scripts/publish.ts`.
 - **Biome** for lint and format: `biome.base.json` is the shared base, `biome.json` holds the overrides of this repo.
 - **TypeScript** strict, from `tsconfig.base.json`. `exactOptionalPropertyTypes` is off outside `signals`: it reports 10 errors, and the fix would widen published types.
-- **Lefthook** installs the hooks on `bun install`: `pre-commit` formats and lints staged files, `commit-msg` runs commitlint, `pre-push` runs `bun run check`.
+- **Lefthook** installs the hooks on `bun install`: `pre-commit` formats and lints staged files, `commit-msg` removes AI co-author trailers and runs commitlint, `pre-push` runs `bun run check`.
 
 ## Commands
 
@@ -57,8 +57,8 @@ Conventional Commits, and the scope is required: a folder name in `packages/`, o
 
 ## Releases
 
-- A merge to `main` opens or updates the pull request "chore(release): version packages". GitHub can hold CI on that pull request: approve the run by hand.
-- When it merges, `release.yml` publishes every version that is not on npm, with OIDC and provenance, then makes the tags and the GitHub releases. The `NPM_TOKEN` secret is a fallback until every package has a trusted publisher.
+- When a changeset that names a package reaches `main`, `release.yml` opens or updates the pull request "chore(release): version packages". An empty changeset waits for the next one. GitHub can hold CI on that pull request: approve the run by hand.
+- When it merges, `release.yml` publishes every version that is not on npm, with OIDC and provenance, then makes the tags and the GitHub releases. It uses no npm token.
 - Retry a failed publish with a manual run of the Release workflow. It skips what is on npm.
 - Publish the first version of a new package from a clean `main` with `bun run release`. Then add its trusted publisher on npmjs.com (workflow `release.yml`).
 

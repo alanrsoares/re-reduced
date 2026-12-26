@@ -27,12 +27,6 @@ jobs:
         with:
           node-version: 24
       - run: bun install --frozen-lockfile
-      # Fallback: npm tries OIDC first, and uses this token only when it refuses the
-      # exchange. Delete this step and the NPM_TOKEN secret when every package has a
-      # trusted publisher.
-      - run: '[ -z "$NPM_TOKEN" ] || echo "//registry.npmjs.org/:_authToken=$NPM_TOKEN" >> "$HOME/.npmrc"'
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
       # Runs on every push and skips what is on npm, so the next push retries a
       # failed publish. The root action does not: it waits until no changeset is left.
       - uses: changesets/action/publish@v2
