@@ -1,5 +1,7 @@
 # re-reduced v2 — Implementation Plan
 
+> **Historical.** This is the first build plan of v2, and it does not describe the current code. For example, the engine is not `@preact/signals-core` any more, and there is no native `.raw` JSX path ([ADR-0012](adr/0012-owned-signal-engine.md)). For the current design, read [`CONTEXT.md`](../CONTEXT.md) and [`docs/adr/`](adr).
+
 Signal-backed, functional, component-scoped state-machine + effect container. Multi-renderer (React + Preact first). Decisions are recorded in `docs/adr/0001`–`0008`; terms in `CONTEXT.md`. This doc is the build-out, not the rationale.
 
 ## Package layout (bun workspaces — ADR-0008)
