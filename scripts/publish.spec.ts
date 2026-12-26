@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { isMissing, publishAll, tagEvent } from "./publish";
+import { isMissing, isProcessing, publishAll, tagEvent } from "./publish";
 import { releaseOrder } from "./workspace";
 
 const pkg = (name: string, ranges: object = {}) => ({
@@ -24,6 +24,15 @@ test("only E404 means that a version is not on npm", () => {
   expect(isMissing({ exitCode: 0, stderr: "" })).toBe(false);
   expect(isMissing({ exitCode: 1, stderr: "npm error code E404" })).toBe(true);
   expect(() => isMissing({ exitCode: 1, stderr: "npm error code ECONNREFUSED" })).toThrow();
+});
+
+test("only a staged version counts as on npm after a refusal", () => {
+  const conflict = "npm error code E409\nnpm error 409 Conflict - PUT https://registry.npmjs.org/a";
+  expect(isProcessing(`${conflict} - Cannot publish over previously staged version "1.0.0".`)).toBe(
+    true,
+  );
+  expect(isProcessing(conflict)).toBe(false);
+  expect(isProcessing("npm error code ENEEDAUTH")).toBe(false);
 });
 
 test.each<Record<"refusals" | "published" | "skipped", string[]> & { label: string }>([

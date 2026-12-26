@@ -39,6 +39,10 @@ export const isMissing = (view: { exitCode: number; stderr: string }): boolean =
   throw new Error(view.stderr.trim());
 };
 
+/** npm took this version in an earlier run, and does not show it yet. That run made the tag. */
+export const isProcessing = (stderr: string): boolean =>
+  /\bE409\b/.test(stderr) && stderr.includes("Cannot publish over previously staged version");
+
 /** The line that changesets/action reads to push the tag and to create the GitHub release. */
 export const tagEvent = (pkg: Package): string =>
   `${JSON.stringify({ type: "git-tag", tag: id(pkg), packageName: pkg.manifest.name })}\n`;
@@ -65,7 +69,7 @@ const pendingPackages = async (): Promise<Package[]> => {
   return packages.filter((_, index) => missing[index]);
 };
 
-const publish = (pkg: Package, tarball: string): boolean => {
+const publish = (pkg: Package, tarball: string): "published" | "processing" | "refused" => {
   const flags = [
     "--access=public",
     // The flag wins over publishConfig. npm can make provenance only in CI.
@@ -75,11 +79,14 @@ const publish = (pkg: Package, tarball: string): boolean => {
     ...args.filter((arg) => arg === "--dry-run" || arg.startsWith("--otp=")),
   ];
   console.log(`+ ${id(pkg)}${dryRun ? " (dry run)" : ""}`);
-  // npm offers its 2FA browser login only when it owns the terminal.
+  // npm offers its 2FA browser login only when it owns the terminal, so only CI reads stderr.
   const npm = Bun.spawnSync(["npm", "publish", tarball, ...flags], {
-    stdio: ["inherit", "inherit", "inherit"],
+    stdio: ["inherit", "inherit", ci ? "pipe" : "inherit"],
   });
-  return npm.exitCode === 0;
+  const stderr = npm.stderr?.toString() ?? "";
+  process.stderr.write(stderr);
+  if (npm.exitCode === 0) return "published";
+  return isProcessing(stderr) ? "processing" : "refused";
 };
 
 /**
@@ -134,9 +141,10 @@ const main = async (): Promise<void> => {
     const tarballs = new Map<Package, string>();
     for (const pkg of pending) tarballs.set(pkg, await pack(pkg, destination));
     const { published, refused, skipped } = await publishAll(pending, async (pkg) => {
-      if (!publish(pkg, tarballs.get(pkg) ?? "")) return false;
-      if (!dryRun) await tag(pkg);
-      return true;
+      const outcome = publish(pkg, tarballs.get(pkg) ?? "");
+      if (outcome === "processing") console.log(`release: npm has ${id(pkg)} already`);
+      if (outcome === "published" && !dryRun) await tag(pkg);
+      return outcome !== "refused";
     });
     // One push for all tags, because the pre-push hook runs the full gate each time.
     const tags = dryRun || process.env.CHANGESETS_OUTPUT ? [] : published.map(id);
