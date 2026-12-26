@@ -8,9 +8,8 @@ const FILTERS: Filter[] = ["all", "active", "done"];
 
 export function App() {
   const store = useTodos();
-  // useSelect reads the signal's value → @preact/signals subscribes this
-  // component fine-grainedly. (For zero-VDOM updates you can also render a
-  // signal directly in JSX, e.g. {store.$derived.activeCount}.)
+  // Each useSelect subscribes this component to one slice (ADR-0012). A signal
+  // in JSX, such as {store.$derived.activeCount}, renders nothing.
   const draft = useSelect(store, (s) => s.draft.value);
   const filter = useSelect(store, (s) => s.filter.value);
   const status = useSelect(store, (s) => s.status.value);

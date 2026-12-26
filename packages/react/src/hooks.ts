@@ -198,11 +198,8 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
   useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   // Publish this render's reads on commit, then sync subscriptions to them.
-  // This must be a passive effect declared AFTER useSyncExternalStore: uSES
-  // records the committed snapshot in its own passive effect, and a new
-  // subscription fires once immediately — before that, the fire would compare
-  // against a stale snapshot and cost an extra render. Seed before syncing for
-  // the same reason. If a newly read key moved since render, re-render.
+  // The seed keeps `snap` equal to the rendered values. If a newly read key
+  // moved since render, re-render.
   useEffect(() => {
     tracked.current = rendered;
     let stale = false;

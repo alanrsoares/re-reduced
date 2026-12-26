@@ -157,7 +157,7 @@ import { fireEvent, render, screen } from "@testing-library/preact";
 import { useContainer, useSelect } from "@re-reduced/preact";
 import { counter } from "../src/counter.container";
 
-it("updates via native signal tracking", () => {
+it("re-renders when the selected value changes", () => {
   function View() {
     const store = useContainer(counter);
     const n = useSelect(store, (s) => s.count.value);
