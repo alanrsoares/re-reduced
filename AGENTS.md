@@ -23,7 +23,6 @@ re-reduced is a typed, signal-backed state and effect container for component-sc
 - `bun run lint:fix`, `bun run typecheck`, `bun run test`, `bun run build`: one part at a time.
 - `bun run check:packaging`: needs a build. It packs each package as a release does, then loads every entry point in Node.
 - `bun run docs`: the docs site, in dev mode.
-
 - `bun test packages/core/test/container.spec.ts`: one test file, from the root.
 - `bun run --filter @re-reduced/bench bench:all`: the benchmarks, for a change on a hot path.
 
@@ -33,7 +32,6 @@ re-reduced is a typed, signal-backed state and effect container for component-sc
 - No `@ts-expect-error` and no `as unknown as` without a comment that names the reason.
 - Never skip a hook, and never weaken a test, a lint rule or a check to get green.
 - No new runtime dependency without discussion.
-
 - A Container Definition is pure data and pure functions: no renderer, no I/O.
 - Core and the adapters import signals from `@re-reduced/signals` only (ADR-0001, ADR-0012).
 - An Action returns only the keys that change (ADR-0010). It never throws and never returns a `Result`: a failure goes in state (ADR-0003).
@@ -46,7 +44,7 @@ Conventional Commits, and the scope is required: a folder name in `packages/`, o
 
 ## Tests
 
-- `bun:test`, in `packages/<name>/test/*.spec.ts` or `.spec.tsx`.
+- `bun:test`, in `test/*.spec.ts` or `.spec.tsx` of each package. The specs of `biome-plugin` are in `src/`.
 - `bun run test` uses `--isolate`: the React and Preact testing libraries share one `@testing-library/dom`, and overwrite its `act` wrapper.
 - Run tests from the root. Its `bunfig.toml` preloads happy-dom, and `packages/react` and `packages/preact` have no preload of their own.
 - Type tests use `ts-expect` in a function that nothing calls. `tsconfig.test.json` includes them, and `bun run typecheck` checks them.
@@ -55,7 +53,7 @@ Conventional Commits, and the scope is required: a folder name in `packages/`, o
 ## PRs
 
 - A change to a published package needs a changeset: `bun run changeset`. If it needs no release, run `bunx changeset --empty`.
-- The required check is "Typecheck, lint, test".
+- CI must be green before a merge. Its check is "Typecheck, lint, test". GitHub does not enforce it here: `main` has no branch protection.
 
 ## Releases
 
