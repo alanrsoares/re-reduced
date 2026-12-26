@@ -9,7 +9,7 @@
     "prebuild": "bun scripts/gen-snippets.ts",
     "build": "next build",
     "start": "next start",
-    "types:check": "bun scripts/gen-snippets.ts && next typegen && tsc --noEmit"
+    "typecheck": "bun scripts/gen-snippets.ts && next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@re-reduced/adapter-kit": "workspace:*",
