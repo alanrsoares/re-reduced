@@ -39,8 +39,7 @@ export const makeMutationInterpreter =
         if (signal.aborted) return;
         intent.onSuccess?.(data);
         if (intent.invalidates && client) {
-          for (const queryKey of intent.invalidates)
-            client.invalidateQueries({ queryKey });
+          for (const queryKey of intent.invalidates) client.invalidateQueries({ queryKey });
         }
       })
       .catch((error) => {

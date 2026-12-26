@@ -24,9 +24,7 @@ export const CELL_COUNT = ROWS * COLS;
 
 /** Flat index → state key. Cells are fields `c0`…`c899`, values 0 | 1. */
 export const cellKey = (i: number) => `c${i}`;
-export const CELL_KEYS = Array.from({ length: CELL_COUNT }, (_, i) =>
-  cellKey(i),
-);
+export const CELL_KEYS = Array.from({ length: CELL_COUNT }, (_, i) => cellKey(i));
 
 /** A cell is dead (0) or alive (1) — the board never holds any other value. */
 export type Cell = 0 | 1;

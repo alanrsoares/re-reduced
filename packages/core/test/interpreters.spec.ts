@@ -63,9 +63,7 @@ describe("makeStorageRemoveInterpreter", () => {
         throw new Error("blocked");
       },
     };
-    expect(() =>
-      makeStorageRemoveInterpreter(throwing)(storageRemove("k"), ctx),
-    ).not.toThrow();
+    expect(() => makeStorageRemoveInterpreter(throwing)(storageRemove("k"), ctx)).not.toThrow();
     expect(() =>
       makeStorageRemoveInterpreter({ setItem() {} })(storageRemove("k"), ctx),
     ).not.toThrow();
@@ -122,12 +120,8 @@ describe("blocked default storage", () => {
       },
     });
     try {
-      expect(() =>
-        makeStorageInterpreter()(storageSet("k", 1), ctx),
-      ).not.toThrow();
-      expect(() =>
-        makeStorageRemoveInterpreter()(storageRemove("k"), ctx),
-      ).not.toThrow();
+      expect(() => makeStorageInterpreter()(storageSet("k", 1), ctx)).not.toThrow();
+      expect(() => makeStorageRemoveInterpreter()(storageRemove("k"), ctx)).not.toThrow();
       expect(readStored("k")).toBeUndefined();
     } finally {
       if (desc) Object.defineProperty(g, "localStorage", desc);

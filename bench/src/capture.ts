@@ -34,8 +34,7 @@ const zs = createStore<{ count: number; inc: () => void }>((set) => ({
   inc: () => set((s) => ({ count: s.count + 1 })),
 }));
 type S = { count: number };
-const reducer = (s: S, a: { type: "inc" }) =>
-  a.type === "inc" ? { count: s.count + 1 } : s;
+const reducer = (s: S, a: { type: "inc" }) => (a.type === "inc" ? { count: s.count + 1 } : s);
 let plain: S = { count: 0 };
 
 const throughput = [
@@ -133,10 +132,7 @@ const results = {
   derive,
 };
 
-const outFile = resolve(
-  import.meta.dirname,
-  "../../apps/docs/lib/bench-results.json",
-);
+const outFile = resolve(import.meta.dirname, "../../apps/docs/lib/bench-results.json");
 await Bun.write(outFile, `${JSON.stringify(results, null, 2)}\n`);
 console.log(`Wrote ${outFile}`);
 if (sink === -1) console.log(sink); // guard against dead-code elimination

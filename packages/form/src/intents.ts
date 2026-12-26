@@ -37,9 +37,7 @@ export const formValidateAsync = (spec: {
   onCancel: spec.onCancel,
 });
 
-export const formSubmit = (
-  run: (signal: AbortSignal) => Promise<void>,
-): FormSubmitIntent => ({
+export const formSubmit = (run: (signal: AbortSignal) => Promise<void>): FormSubmitIntent => ({
   kind: "formSubmit",
   run,
 });
@@ -50,8 +48,7 @@ interface PendingTask {
   dispose: (cancelled: boolean) => void;
 }
 
-const isAbortError = (err: unknown): boolean =>
-  err instanceof Error && err.name === "AbortError";
+const isAbortError = (err: unknown): boolean => err instanceof Error && err.name === "AbortError";
 
 export interface FormInterpretersOptions {
   /** Optional hook for unexpected non-abort rejections escaping an intent `run`. */
@@ -93,10 +90,7 @@ export function createFormInterpreters<A = Record<string, never>>(
   };
 
   return {
-    formValidateAsync: (
-      intent: FormValidateAsyncIntent,
-      ctx: InterpCtx<A>,
-    ): void => {
+    formValidateAsync: (intent: FormValidateAsyncIntent, ctx: InterpCtx<A>): void => {
       bindParentSignal(ctx.signal);
 
       const prev = pendingValidations.get(intent.key);

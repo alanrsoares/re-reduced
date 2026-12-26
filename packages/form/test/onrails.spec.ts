@@ -1,14 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import {
-  err,
-  errAsync,
-  map,
-  match,
-  ok,
-  okAsync,
-  pipe,
-  type Result,
-} from "@onrails/result";
+import { err, errAsync, map, match, ok, okAsync, pipe, type Result } from "@onrails/result";
 import { expectType } from "ts-expect";
 import { createFormStore, defineFormContainer } from "../src";
 import {

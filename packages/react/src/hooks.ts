@@ -8,14 +8,7 @@ import {
   type StateSignals,
   type Store,
 } from "@re-reduced/core";
-import {
-  useEffect,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 
 export interface UseContainerOptions<S, R, I extends { kind: string }> {
   interpreters?: Interpreters<I, Actions<R>>;
@@ -35,10 +28,7 @@ export function useContainer<
   R extends Record<string, ActionSpec<S, unknown>>,
   D extends Record<string, () => unknown>,
   I extends { kind: string },
->(
-  def: ContainerDef<S, R, D, I>,
-  opts?: UseContainerOptions<S, R, I>,
-): Store<S, R, D> {
+>(def: ContainerDef<S, R, D, I>, opts?: UseContainerOptions<S, R, I>): Store<S, R, D> {
   const [store, setStore] = useState(() => createContainer(def, opts));
   const optsRef = useRef(opts);
   optsRef.current = opts;
@@ -138,8 +128,7 @@ export function useStoreValues<S, R, D extends Record<string, () => unknown>>(
   const [, rerender] = useReducer((n: number) => n + 1, 0);
 
   const sources = useMemo(
-    () =>
-      ({ ...store.$state, ...store.$derived }) as Record<string, ValueSource>,
+    () => ({ ...store.$state, ...store.$derived }) as Record<string, ValueSource>,
     [store],
   );
 

@@ -24,9 +24,7 @@ describe("react-todo example", () => {
 
     // toggle the new todo done
     const shipRow = screen.getByText("Ship v2").closest("li") as HTMLElement;
-    fireEvent.click(
-      shipRow.querySelector("input[type=checkbox]") as HTMLElement,
-    );
+    fireEvent.click(shipRow.querySelector("input[type=checkbox]") as HTMLElement);
     expect(screen.getByTestId("count").textContent).toBe("1 left");
 
     // filter to active → done items hidden

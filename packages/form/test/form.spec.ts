@@ -9,9 +9,7 @@ import {
 } from "../src";
 
 /** Minimal Standard Schema v1 helper matching Zod v3.24+/v4's `~standard` protocol. */
-function makeStandardSchema<T>(
-  check: (value: T) => StandardSchemaIssue[],
-): StandardSchemaV1<T, T> {
+function makeStandardSchema<T>(check: (value: T) => StandardSchemaIssue[]): StandardSchemaV1<T, T> {
   return {
     "~standard": {
       version: 1,
@@ -170,8 +168,7 @@ describe("@re-reduced/form core", () => {
         fields: {
           email: { onChange: emailSchema },
           note: {
-            onBlur: (v) =>
-              v.trim().length === 0 ? "Note required" : undefined,
+            onBlur: (v) => (v.trim().length === 0 ? "Note required" : undefined),
           },
         },
       },
@@ -279,8 +276,7 @@ describe("@re-reduced/form core", () => {
     const def = defineFormContainer("checkout", {
       defaultValues: { code: "BAD" },
       validators: {
-        onSubmitAsync: async (v) =>
-          v.code === "BAD" ? { code: "Expired promo" } : undefined,
+        onSubmitAsync: async (v) => (v.code === "BAD" ? { code: "Expired promo" } : undefined),
       },
       onSubmit: async (v) => {
         if (v.code === "FAIL") throw new Error("Network down");
@@ -381,9 +377,7 @@ describe("@re-reduced/form core", () => {
     }) as unknown as StandardSchemaV1<string, string>;
 
     const protoKeySchema = makeStandardSchema<{ toString: string }>((v) =>
-      v.toString === ""
-        ? [{ message: "toString required", path: ["toString"] }]
-        : [],
+      v.toString === "" ? [{ message: "toString required", path: ["toString"] }] : [],
     );
 
     const def = defineFormContainer("callable-and-proto", {
@@ -429,9 +423,7 @@ describe("@re-reduced/form core", () => {
       validators: {
         onChangeAsync: async (v) => {
           await delay(15);
-          return v.tags.length === 0
-            ? { tags: "Need at least one tag" }
-            : undefined;
+          return v.tags.length === 0 ? { tags: "Need at least one tag" } : undefined;
         },
         fields: {
           email: {

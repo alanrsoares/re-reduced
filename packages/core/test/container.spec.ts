@@ -56,9 +56,7 @@ const makeApp = () => {
         (s) => s.count.value >= 3,
         () => storageSet("milestone", true),
       ),
-      fx.onAction("ping", (_p, { actions }) =>
-        timeout(15, () => actions.pinged()),
-      ),
+      fx.onAction("ping", (_p, { actions }) => timeout(15, () => actions.pinged())),
     ],
   });
   const store = createContainer(def, {

@@ -17,10 +17,7 @@ if (mode === "prepack") {
   const { publishFields, ...rest } = pkg;
   if (!publishFields) throw new Error("no publishFields to swap in");
   writeFileSync(backupPath, `${JSON.stringify(pkg, null, 2)}\n`);
-  writeFileSync(
-    pkgPath,
-    `${JSON.stringify({ ...rest, ...publishFields }, null, 2)}\n`,
-  );
+  writeFileSync(pkgPath, `${JSON.stringify({ ...rest, ...publishFields }, null, 2)}\n`);
 } else if (mode === "postpack") {
   writeFileSync(pkgPath, readFileSync(backupPath));
   unlinkSync(backupPath);

@@ -34,8 +34,7 @@ export interface FormValidationResult<T extends Record<string, unknown>> {
 }
 
 export type SyncFieldValidator<V, T extends Record<string, unknown>> =
-  | StandardSchemaV1<V, unknown>
-  | ((value: V, values: Readonly<T>) => string | undefined);
+  StandardSchemaV1<V, unknown> | ((value: V, values: Readonly<T>) => string | undefined);
 
 export type AsyncFieldValidator<V, T extends Record<string, unknown>> =
   | StandardSchemaV1<V, unknown>
@@ -48,30 +47,22 @@ export type SyncFormValidator<T extends Record<string, unknown>> =
   | StandardSchemaV1<T, unknown>
   | ((
       values: Readonly<T>,
-    ) =>
-      | Partial<Record<keyof T & string, string | undefined>>
-      | string
-      | undefined);
+    ) => Partial<Record<keyof T & string, string | undefined>> | string | undefined);
 
 export type AsyncFormValidator<T extends Record<string, unknown>> =
   | StandardSchemaV1<T, unknown>
   | ((
       values: Readonly<T>,
       ctx: { readonly signal: AbortSignal },
-    ) => Promise<
-      Partial<Record<keyof T & string, string | undefined>> | string | undefined
-    >);
+    ) => Promise<Partial<Record<keyof T & string, string | undefined>> | string | undefined>);
 
-export const isStandardSchema = (
-  value: unknown,
-): value is StandardSchemaV1<unknown, unknown> =>
+export const isStandardSchema = (value: unknown): value is StandardSchemaV1<unknown, unknown> =>
   (typeof value === "object" || typeof value === "function") &&
   value !== null &&
   "~standard" in value &&
   typeof (value as { "~standard"?: unknown })["~standard"] === "object" &&
   (value as { "~standard"?: { validate?: unknown } })["~standard"] !== null &&
-  typeof (value as { "~standard": { validate?: unknown } })["~standard"]
-    .validate === "function";
+  typeof (value as { "~standard": { validate?: unknown } })["~standard"].validate === "function";
 
 const isPromiseLike = <R>(value: R | Promise<R>): value is Promise<R> =>
   typeof value === "object" &&
@@ -82,13 +73,8 @@ const isPromiseLike = <R>(value: R | Promise<R>): value is Promise<R> =>
 const extractRootKey = (issue: StandardSchemaIssue): string | undefined => {
   const first = issue.path?.[0];
   if (first === undefined) return undefined;
-  const key =
-    typeof first === "object" && first !== null && "key" in first
-      ? first.key
-      : first;
-  return typeof key === "string" || typeof key === "number"
-    ? String(key)
-    : undefined;
+  const key = typeof first === "object" && first !== null && "key" in first ? first.key : first;
+  return typeof key === "string" || typeof key === "number" ? String(key) : undefined;
 };
 
 const issuesToFormResult = <T extends Record<string, unknown>>(
@@ -113,10 +99,7 @@ const issuesToFormResult = <T extends Record<string, unknown>>(
 };
 
 const normalizeFormFnResult = <T extends Record<string, unknown>>(
-  raw:
-    | Partial<Record<keyof T & string, string | undefined>>
-    | string
-    | undefined,
+  raw: Partial<Record<keyof T & string, string | undefined>> | string | undefined,
 ): FormValidationResult<T> => {
   if (raw === undefined) {
     return { fieldErrors: {}, formError: undefined };
@@ -151,10 +134,7 @@ export const runSyncFieldValidator = <V, T extends Record<string, unknown>>(
   return validator(value, values);
 };
 
-export const runAsyncFieldValidator = async <
-  V,
-  T extends Record<string, unknown>,
->(
+export const runAsyncFieldValidator = async <V, T extends Record<string, unknown>>(
   validator: AsyncFieldValidator<V, T>,
   value: V,
   values: Readonly<T>,

@@ -4,12 +4,7 @@
  * cell-render tally and accumulated React Profiler timing — so the bookkeeping
  * lives here once instead of being duplicated per backend in the view.
  */
-import {
-  type ProfilerOnRenderCallback,
-  useCallback,
-  useMemo,
-  useRef,
-} from "react";
+import { type ProfilerOnRenderCallback, useCallback, useMemo, useRef } from "react";
 
 /** Per-board cumulative render tally — mutated in cell render bodies. */
 export type Tally = { renders: number };
@@ -29,13 +24,10 @@ export type Backend = {
 export function useBackend(): Backend {
   const stats = useRef<Tally>({ renders: 0 });
   const prof = useRef<Prof>({ ms: 0, commits: 0 });
-  const onRender = useCallback<ProfilerOnRenderCallback>(
-    (_id, _phase, actual) => {
-      prof.current.ms += actual;
-      prof.current.commits += 1;
-    },
-    [],
-  );
+  const onRender = useCallback<ProfilerOnRenderCallback>((_id, _phase, actual) => {
+    prof.current.ms += actual;
+    prof.current.commits += 1;
+  }, []);
   return useMemo(() => ({ stats, prof, onRender }), [onRender]);
 }
 

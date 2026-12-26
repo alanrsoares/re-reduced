@@ -36,11 +36,7 @@ describe("partial-update render count", () => {
     function Go() {
       const store = Ctx.use();
       return (
-        <button
-          type="button"
-          data-testid="go"
-          onClick={() => store.actions.bumpA()}
-        >
+        <button type="button" data-testid="go" onClick={() => store.actions.bumpA()}>
           go
         </button>
       );
@@ -59,13 +55,11 @@ describe("partial-update render count", () => {
   });
 
   it("zustand: same fine-grained bail-out", () => {
-    const useStore = create<{ a: number; b: number; bumpA: () => void }>(
-      (set) => ({
-        a: 0,
-        b: 0,
-        bumpA: () => set((s) => ({ a: s.a + 1 })),
-      }),
-    );
+    const useStore = create<{ a: number; b: number; bumpA: () => void }>((set) => ({
+      a: 0,
+      b: 0,
+      bumpA: () => set((s) => ({ a: s.a + 1 })),
+    }));
     const LeafA = () => {
       counts.a += 1;
       return <span>{useStore((s) => s.a)}</span>;
@@ -79,11 +73,7 @@ describe("partial-update render count", () => {
         <>
           <LeafA />
           <LeafB />
-          <button
-            type="button"
-            data-testid="go"
-            onClick={() => useStore.getState().bumpA()}
-          >
+          <button type="button" data-testid="go" onClick={() => useStore.getState().bumpA()}>
             go
           </button>
         </>

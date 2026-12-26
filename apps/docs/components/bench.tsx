@@ -22,12 +22,12 @@ export function BenchProvenance() {
   const p = data.provenance;
   return (
     <div className="my-4 rounded-lg border border-fd-border bg-fd-card px-4 py-3 text-sm text-fd-muted-foreground">
-      Captured on <strong className="text-fd-foreground">{p.cpu}</strong> ({p.cores}{" "}
-      cores) · {p.runtime} · {p.os} · {p.date}
+      Captured on <strong className="text-fd-foreground">{p.cpu}</strong> ({p.cores} cores) ·{" "}
+      {p.runtime} · {p.os} · {p.date}
       <br />
       <span className="text-xs">
-        re-reduced {p.versions["@re-reduced/core"]} · zustand {p.versions.zustand} ·
-        mitata {p.versions.mitata} · regenerate with{" "}
+        re-reduced {p.versions["@re-reduced/core"]} · zustand {p.versions.zustand} · mitata{" "}
+        {p.versions.mitata} · regenerate with{" "}
         <code>bun run --filter @re-reduced/bench capture</code>
       </span>
     </div>
@@ -77,8 +77,8 @@ export function BenchThroughput() {
       </svg>
       <figcaption className="mt-1 text-xs text-fd-muted-foreground">
         Dispatch + read in a tight loop (no React). re-reduced is ~
-        {Math.round((rows.find((r) => r.label === "re-reduced")?.ns ?? 0) / baseline)}× a
-        bare function call — the price of the signal write + shallow diff.
+        {Math.round((rows.find((r) => r.label === "re-reduced")?.ns ?? 0) / baseline)}× a bare
+        function call — the price of the signal write + shallow diff.
       </figcaption>
     </figure>
   );
@@ -97,7 +97,12 @@ export function BenchScaling() {
   const h = (v: number) => ((H - padB - padT) * v) / max;
   return (
     <figure className="my-6">
-      <Legend items={[["re-reduced", RR], ["zustand", ALT]]} />
+      <Legend
+        items={[
+          ["re-reduced", RR],
+          ["zustand", ALT],
+        ]}
+      />
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="w-full"
@@ -124,9 +129,9 @@ export function BenchScaling() {
         </text>
       </svg>
       <figcaption className="mt-1 text-xs text-fd-muted-foreground">
-        Bumping one field in an N-field container. re-reduced writes only the
-        changed key, so it stays flat; zustand allocates a merged state object per{" "}
-        <code>set</code>, so it grows with field count.
+        Bumping one field in an N-field container. re-reduced writes only the changed key, so it
+        stays flat; zustand allocates a merged state object per <code>set</code>, so it grows with
+        field count.
       </figcaption>
       <NumberTable
         head={["Fields", "re-reduced", "zustand"]}
@@ -148,12 +153,19 @@ export function BenchDerive() {
   const hi = Math.max(...rows.flatMap((r) => [r.memoized, r.recompute])) * 1.2;
   const x = (i: number) => padL + (i / (rows.length - 1)) * (W - padL - 8);
   const logY = (v: number) =>
-    H - padB - ((Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) * (H - padB - padT);
+    H -
+    padB -
+    ((Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) * (H - padB - padT);
   const line = (key: "memoized" | "recompute") =>
     rows.map((r, i) => `${x(i)},${logY(r[key])}`).join(" ");
   return (
     <figure className="my-6">
-      <Legend items={[["recompute each read", ALT], ["memoized (cached)", RR]]} />
+      <Legend
+        items={[
+          ["recompute each read", ALT],
+          ["memoized (cached)", RR],
+        ]}
+      />
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="w-full"
@@ -177,8 +189,8 @@ export function BenchDerive() {
         </text>
       </svg>
       <figcaption className="mt-1 text-xs text-fd-muted-foreground">
-        The cached read is a flat ~{rows[0]?.memoized} ns floor; recompute is O(work).
-        They cross at ~3–4 items — below that, memoizing costs more than recomputing.
+        The cached read is a flat ~{rows[0]?.memoized} ns floor; recompute is O(work). They cross at
+        ~3–4 items — below that, memoizing costs more than recomputing.
       </figcaption>
       <NumberTable
         head={["Items", "memoized", "recompute"]}

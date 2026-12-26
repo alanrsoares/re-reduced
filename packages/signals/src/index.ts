@@ -189,10 +189,7 @@ class ComputedNode<T> implements ReadSignal<T>, SourceNode, SubscriberNode {
     if ((this._flags & COMPUTING) !== 0) {
       throw new Error("Cycle detected in computed signal");
     }
-    if (
-      (this._flags & HAS_VALUE) !== 0 &&
-      this._globalVersion === globalVersion
-    ) {
+    if ((this._flags & HAS_VALUE) !== 0 && this._globalVersion === globalVersion) {
       return;
     }
 
@@ -353,10 +350,7 @@ class EffectNode implements SubscriberNode {
   }
 }
 
-const subscribeSignal = <T>(
-  source: ReadSignal<T>,
-  run: (value: T) => void,
-): (() => void) => {
+const subscribeSignal = <T>(source: ReadSignal<T>, run: (value: T) => void): (() => void) => {
   let has = false;
   let last: T;
   const eff = new EffectNode(() => {

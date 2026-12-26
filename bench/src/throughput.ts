@@ -29,8 +29,7 @@ const zs = createStore<{ count: number; inc: () => void }>((set) => ({
 
 // ── plain reducer ──
 type S = { count: number };
-const reducer = (s: S, a: { type: "inc" }) =>
-  a.type === "inc" ? { count: s.count + 1 } : s;
+const reducer = (s: S, a: { type: "inc" }) => (a.type === "inc" ? { count: s.count + 1 } : s);
 let plain: S = { count: 0 };
 
 let sink = 0;

@@ -49,10 +49,7 @@ export function useFormContainer<
   R extends Record<string, ActionSpec<S, unknown>>,
   D extends Record<string, () => unknown>,
   I extends { kind: string },
->(
-  def: ContainerDef<S, R, D, I>,
-  opts?: CreateFormStoreOptions<S, R, I>,
-): Store<S, R, D> {
+>(def: ContainerDef<S, R, D, I>, opts?: CreateFormStoreOptions<S, R, I>): Store<S, R, D> {
   const initialOpts = useRef(opts);
   const mergedOpts = useMemo(() => {
     const o = initialOpts.current;
@@ -77,10 +74,7 @@ export function useFormContainer<
  */
 export function useField<
   S extends FormState<Record<string, unknown>>,
-  R extends Record<
-    "setField" | "blurField" | "setFieldError",
-    ActionSpec<S, unknown>
-  >,
+  R extends Record<"setField" | "blurField" | "setFieldError", ActionSpec<S, unknown>>,
   D extends Record<string, () => unknown>,
   K extends FieldKey<S["values"]>,
 >(store: Store<S, R, D>, name: K): FieldBinding<K, S["values"][K]> {
@@ -105,12 +99,10 @@ export function useField<
 
   const onChange = useCallback(
     (value: S["values"][K]) => {
-      (
-        store.actions.setField as (payload: {
-          name: K;
-          value: S["values"][K];
-        }) => void
-      )({ name, value });
+      (store.actions.setField as (payload: { name: K; value: S["values"][K] }) => void)({
+        name,
+        value,
+      });
     },
     [store, name],
   );
@@ -121,12 +113,10 @@ export function useField<
 
   const setError = useCallback(
     (error: string | undefined) => {
-      (
-        store.actions.setFieldError as (payload: {
-          name: K;
-          error: string | undefined;
-        }) => void
-      )({ name, error });
+      (store.actions.setFieldError as (payload: { name: K; error: string | undefined }) => void)({
+        name,
+        error,
+      });
     },
     [store, name],
   );
@@ -146,20 +136,12 @@ export function useField<
 export function useArrayField<
   S extends FormState<Record<string, unknown>>,
   R extends Record<
-    | "pushField"
-    | "removeField"
-    | "insertField"
-    | "moveField"
-    | "replaceField"
-    | "blurField",
+    "pushField" | "removeField" | "insertField" | "moveField" | "replaceField" | "blurField",
     ActionSpec<S, unknown>
   >,
   D extends Record<string, () => unknown>,
   K extends ArrayFieldKey<S["values"]>,
->(
-  store: Store<S, R, D>,
-  name: K,
-): ArrayFieldBinding<K, ArrayElement<S["values"][K]>> {
+>(store: Store<S, R, D>, name: K): ArrayFieldBinding<K, ArrayElement<S["values"][K]>> {
   type E = ArrayElement<S["values"][K]>;
 
   const { subscribe, getSnapshot } = useMemo(() => {
@@ -203,39 +185,33 @@ export function useArrayField<
 
   const insert = useCallback(
     (index: number, value: E) => {
-      (
-        store.actions.insertField as (p: {
-          name: K;
-          index: number;
-          value: E;
-        }) => void
-      )({ name, index, value });
+      (store.actions.insertField as (p: { name: K; index: number; value: E }) => void)({
+        name,
+        index,
+        value,
+      });
     },
     [store, name],
   );
 
   const move = useCallback(
     (from: number, to: number) => {
-      (
-        store.actions.moveField as (p: {
-          name: K;
-          from: number;
-          to: number;
-        }) => void
-      )({ name, from, to });
+      (store.actions.moveField as (p: { name: K; from: number; to: number }) => void)({
+        name,
+        from,
+        to,
+      });
     },
     [store, name],
   );
 
   const replace = useCallback(
     (index: number, value: E) => {
-      (
-        store.actions.replaceField as (p: {
-          name: K;
-          index: number;
-          value: E;
-        }) => void
-      )({ name, index, value });
+      (store.actions.replaceField as (p: { name: K; index: number; value: E }) => void)({
+        name,
+        index,
+        value,
+      });
     },
     [store, name],
   );

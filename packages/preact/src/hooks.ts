@@ -21,10 +21,7 @@ export function useContainer<
   R extends Record<string, ActionSpec<S, unknown>>,
   D extends Record<string, () => unknown>,
   I extends { kind: string },
->(
-  def: ContainerDef<S, R, D, I>,
-  opts?: UseContainerOptions<S, R, I>,
-): Store<S, R, D> {
+>(def: ContainerDef<S, R, D, I>, opts?: UseContainerOptions<S, R, I>): Store<S, R, D> {
   const [store] = useState(() => createContainer(def, opts));
   useEffect(() => () => store.destroy(), [store]);
   return store;

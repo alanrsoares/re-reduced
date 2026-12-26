@@ -26,11 +26,7 @@ function View() {
   const store = Ctx.use();
   const n = useSelect(store, (s) => s.n.value);
   return (
-    <button
-      type="button"
-      data-testid="trigger"
-      onClick={() => store.actions.trigger()}
-    >
+    <button type="button" data-testid="trigger" onClick={() => store.actions.trigger()}>
       {n}
     </button>
   );

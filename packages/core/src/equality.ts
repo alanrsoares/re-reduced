@@ -14,9 +14,6 @@ export const shallow = <T>(a: T, b: T): boolean => {
   return ka.every(
     (k) =>
       Object.hasOwn(b, k) &&
-      Object.is(
-        (a as Record<string, unknown>)[k],
-        (b as Record<string, unknown>)[k],
-      ),
+      Object.is((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]),
   );
 };

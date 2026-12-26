@@ -38,9 +38,7 @@ export function App() {
           class={error ? "draft error" : "draft"}
           placeholder="What needs to be done?"
           value={draft}
-          onInput={(e) =>
-            store.actions.draftChanged((e.target as HTMLInputElement).value)
-          }
+          onInput={(e) => store.actions.draftChanged((e.target as HTMLInputElement).value)}
         />
         <button type="submit" data-testid="add" disabled={!canSubmit}>
           Add

@@ -20,9 +20,7 @@ describe("preact-todo example", () => {
     expect(screen.getByTestId("count").textContent).toBe("2 left");
 
     const shipRow = screen.getByText("Ship v2").closest("li") as HTMLElement;
-    fireEvent.click(
-      shipRow.querySelector("input[type=checkbox]") as HTMLElement,
-    );
+    fireEvent.click(shipRow.querySelector("input[type=checkbox]") as HTMLElement);
     expect(screen.getByTestId("count").textContent).toBe("1 left");
 
     fireEvent.click(screen.getByTestId("filter-active"));

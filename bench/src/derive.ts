@@ -22,37 +22,31 @@ const WORK = [1, 4, 16, 64, 256, 1024];
 let sink = 0;
 
 summary(() => {
-  bench(
-    "re-reduced · memoized cached read · $w items",
-    function* (state: BenchState) {
-      const w = state.get("w") as number;
-      const items = Array.from({ length: w }, (_, i) => i);
-      const store = createContainer(
-        defineContainer(`d${w}`, {
-          state: { items },
-          actions: (on) => ({ noop: on((s) => s) }),
-          derive: ($) => ({
-            sum: () => $.items.value.reduce((a, b) => a + b, 0),
-          }),
+  bench("re-reduced · memoized cached read · $w items", function* (state: BenchState) {
+    const w = state.get("w") as number;
+    const items = Array.from({ length: w }, (_, i) => i);
+    const store = createContainer(
+      defineContainer(`d${w}`, {
+        state: { items },
+        actions: (on) => ({ noop: on((s) => s) }),
+        derive: ($) => ({
+          sum: () => $.items.value.reduce((a, b) => a + b, 0),
         }),
-      );
-      store.$derived.sum.peek(); // warm the cache
-      yield () => {
-        sink += store.$derived.sum.peek();
-      };
-    },
-  ).args("w", WORK);
+      }),
+    );
+    store.$derived.sum.peek(); // warm the cache
+    yield () => {
+      sink += store.$derived.sum.peek();
+    };
+  }).args("w", WORK);
 
-  bench(
-    "manual · recompute each read · $w items",
-    function* (state: BenchState) {
-      const w = state.get("w") as number;
-      const items = Array.from({ length: w }, (_, i) => i);
-      yield () => {
-        sink += items.reduce((a, b) => a + b, 0);
-      };
-    },
-  ).args("w", WORK);
+  bench("manual · recompute each read · $w items", function* (state: BenchState) {
+    const w = state.get("w") as number;
+    const items = Array.from({ length: w }, (_, i) => i);
+    yield () => {
+      sink += items.reduce((a, b) => a + b, 0);
+    };
+  }).args("w", WORK);
 });
 
 await run();

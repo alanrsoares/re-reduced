@@ -22,8 +22,7 @@ export const api = {
 
 /** Minimal QueryClient stub; in a real app, pass your TanStack QueryClient. */
 export const queryClient: QueryClientLike = {
-  fetchQuery: ({ queryFn }) =>
-    queryFn({ signal: new AbortController().signal }),
+  fetchQuery: ({ queryFn }) => queryFn({ signal: new AbortController().signal }),
 };
 
 /**
@@ -48,10 +47,7 @@ export const todos = defineContainer("todos", {
       s.draft.trim().length === 0
         ? { error: "Title can't be empty" }
         : {
-            items: [
-              { id: makeId(), title: s.draft.trim(), done: false },
-              ...s.items,
-            ],
+            items: [{ id: makeId(), title: s.draft.trim(), done: false }, ...s.items],
             draft: "",
           },
     ),
@@ -71,9 +67,7 @@ export const todos = defineContainer("todos", {
   derive: ($) => ({
     visible: () => {
       const f = $.filter.value;
-      return $.items.value.filter((t) =>
-        f === "active" ? !t.done : f === "done" ? t.done : true,
-      );
+      return $.items.value.filter((t) => (f === "active" ? !t.done : f === "done" ? t.done : true));
     },
     activeCount: () => $.items.value.filter((t) => !t.done).length,
     canSubmit: () => $.draft.value.trim().length > 0,

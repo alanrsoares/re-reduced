@@ -6,13 +6,7 @@ import type {
   StateSignals,
   Store,
 } from "@re-reduced/core";
-import {
-  createContext,
-  createElement,
-  type ReactNode,
-  useContext,
-  useMemo,
-} from "react";
+import { createContext, createElement, type ReactNode, useContext, useMemo } from "react";
 import {
   type DerivedValues,
   type UseContainerOptions,

@@ -10,12 +10,7 @@ import {
   type Reaction,
   type Store,
 } from "@re-reduced/core";
-import {
-  createFormInterpreters,
-  type FormIntent,
-  formSubmit,
-  formValidateAsync,
-} from "./intents";
+import { createFormInterpreters, type FormIntent, formSubmit, formValidateAsync } from "./intents";
 import {
   runAsyncFieldValidator,
   runAsyncFormValidator,
@@ -42,11 +37,9 @@ import type {
   SetFieldPayload,
 } from "./types";
 
-const isAbortError = (err: unknown): boolean =>
-  err instanceof Error && err.name === "AbortError";
+const isAbortError = (err: unknown): boolean => err instanceof Error && err.name === "AbortError";
 
-const errorMessage = (err: unknown): string =>
-  err instanceof Error ? err.message : String(err);
+const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
 const setErrorKey = <T extends Record<string, unknown>>(
   prev: FieldErrors<T>,
@@ -99,11 +92,7 @@ const validateFieldSync = <T extends Record<string, unknown>>(
   if (fieldValidator) {
     const err = runSyncFieldValidator(fieldValidator, values[name], values);
     nextErrors = setErrorKey(nextErrors, name, err);
-  } else if (
-    !formValidator &&
-    phase === "onChange" &&
-    prevErrors[name] !== undefined
-  ) {
+  } else if (!formValidator && phase === "onChange" && prevErrors[name] !== undefined) {
     // Clear stale errors (e.g. from a prior submit) once the user edits the field,
     // so `canSubmit` cannot deadlock when no `onChange` validator is configured.
     nextErrors = setErrorKey(nextErrors, name, undefined);
@@ -194,9 +183,7 @@ const applyFieldUpdate = <T extends Record<string, unknown>>(
   const nextValues = { ...s.values, [name]: value } as T;
   const isFieldDirty = !Object.is(value, s.initialValues[name]);
   const nextDirty: FieldFlags<T> =
-    s.dirty[name] === isFieldDirty
-      ? s.dirty
-      : { ...s.dirty, [name]: isFieldDirty };
+    s.dirty[name] === isFieldDirty ? s.dirty : { ...s.dirty, [name]: isFieldDirty };
   const { errors, formError } = validateFieldSync(
     validators,
     "onChange",
@@ -223,16 +210,10 @@ const applyFieldUpdate = <T extends Record<string, unknown>>(
 export function defineFormContainer<
   T extends Record<string, unknown>,
   ExtraS extends Record<string, unknown> = EmptyRecord,
-  ExtraR extends Record<
-    string,
-    ActionSpec<FormState<T> & ExtraS, unknown>
-  > = EmptyRecord,
+  ExtraR extends Record<string, ActionSpec<FormState<T> & ExtraS, unknown>> = EmptyRecord,
   ExtraD extends Record<string, () => unknown> = EmptyRecord,
   ExtraRS extends ReadonlyArray<
-    AnyReaction<
-      FormState<T> & ExtraS,
-      Actions<FormActions<T, FormState<T> & ExtraS> & ExtraR>
-    >
+    AnyReaction<FormState<T> & ExtraS, Actions<FormActions<T, FormState<T> & ExtraS> & ExtraR>>
   > = readonly [],
 >(
   name: string,
@@ -275,12 +256,7 @@ export function defineFormContainer<
       const baseActions: FormActions<T, S> = {
         setField: on<SetFieldPayload<T>>(
           (s, payload) =>
-            applyFieldUpdate(
-              s,
-              validators,
-              payload.name,
-              payload.value,
-            ) as Partial<S>,
+            applyFieldUpdate(s, validators, payload.name, payload.value) as Partial<S>,
         ),
 
         blurField: on<FieldKey<T>>((s, fieldName) => {
@@ -324,11 +300,7 @@ export function defineFormContainer<
           for (const key of changedKeys) {
             const fv = validators?.fields?.[key]?.onChange;
             if (fv) {
-              const fieldErr = runSyncFieldValidator(
-                fv,
-                nextValues[key],
-                nextValues,
-              );
+              const fieldErr = runSyncFieldValidator(fv, nextValues[key], nextValues);
               if (fieldErr !== undefined || !validators?.onChange) {
                 nextErrors = setErrorKey(nextErrors, key, fieldErr);
               }
@@ -362,9 +334,7 @@ export function defineFormContainer<
           (_s, payload) =>
             ({
               errors: { ...payload.errors },
-              ...(Object.hasOwn(payload, "formError")
-                ? { formError: payload.formError }
-                : {}),
+              ...(Object.hasOwn(payload, "formError") ? { formError: payload.formError } : {}),
             }) as Partial<S>,
         ),
 
@@ -407,12 +377,7 @@ export function defineFormContainer<
         validateField: on<FieldKey<T>>(
           (s, fieldName) =>
             ({
-              errors: validateSingleFieldAllPhases(
-                validators,
-                fieldName,
-                s.values,
-                s.errors,
-              ),
+              errors: validateSingleFieldAllPhases(validators, fieldName, s.values, s.errors),
             }) as Partial<S>,
         ),
 
@@ -426,8 +391,7 @@ export function defineFormContainer<
               ...onBlur.errors,
               ...onSubmitRes.errors,
             },
-            formError:
-              onSubmitRes.formError ?? onBlur.formError ?? onChange.formError,
+            formError: onSubmitRes.formError ?? onBlur.formError ?? onChange.formError,
           } as Partial<S>;
         }),
 
@@ -436,11 +400,7 @@ export function defineFormContainer<
           for (const key of Object.keys(s.values) as Array<FieldKey<T>>) {
             nextTouched[key] = true;
           }
-          const { errors, formError } = validateAllSync(
-            validators,
-            "onSubmit",
-            s.values,
-          );
+          const { errors, formError } = validateAllSync(validators, "onSubmit", s.values);
           const invalid = hasAnyErrors(errors, formError);
           return {
             touched: nextTouched,
@@ -498,10 +458,7 @@ export function defineFormContainer<
         removeField: on<RemoveFieldPayload<T>>((s, { name: key, index }) => {
           const prev = (s.values[key] as ReadonlyArray<unknown>) ?? [];
           if (index < 0 || index >= prev.length) return {};
-          const nextArr = [
-            ...prev.slice(0, index),
-            ...prev.slice(index + 1),
-          ] as T[FieldKey<T>];
+          const nextArr = [...prev.slice(0, index), ...prev.slice(index + 1)] as T[FieldKey<T>];
           return applyFieldUpdate(s, validators, key, nextArr) as Partial<S>;
         }),
 
@@ -519,24 +476,13 @@ export function defineFormContainer<
 
         moveField: on<MoveFieldPayload<T>>((s, { name: key, from, to }) => {
           const prev = (s.values[key] as ReadonlyArray<unknown>) ?? [];
-          if (
-            from === to ||
-            from < 0 ||
-            from >= prev.length ||
-            to < 0 ||
-            to >= prev.length
-          ) {
+          if (from === to || from < 0 || from >= prev.length || to < 0 || to >= prev.length) {
             return {};
           }
           const copy = [...prev];
           const [item] = copy.splice(from, 1);
           copy.splice(to, 0, item);
-          return applyFieldUpdate(
-            s,
-            validators,
-            key,
-            copy as T[FieldKey<T>],
-          ) as Partial<S>;
+          return applyFieldUpdate(s, validators, key, copy as T[FieldKey<T>]) as Partial<S>;
         }),
 
         replaceField: on<ReplaceFieldPayload<T>>((s, payload) => {
@@ -545,12 +491,7 @@ export function defineFormContainer<
           if (payload.index < 0 || payload.index >= prev.length) return {};
           const copy = [...prev];
           copy[payload.index] = payload.value as ArrayElement<T[typeof key]>;
-          return applyFieldUpdate(
-            s,
-            validators,
-            key,
-            copy as T[FieldKey<T>],
-          ) as Partial<S>;
+          return applyFieldUpdate(s, validators, key, copy as T[FieldKey<T>]) as Partial<S>;
         }),
       };
 
@@ -563,8 +504,7 @@ export function defineFormContainer<
         isDirty: () => Object.values($.dirty.value).some(Boolean),
         isTouched: () => Object.values($.touched.value).some(Boolean),
         isValidating: () =>
-          $.validatingForm.value ||
-          Object.values($.validating.value).some(Boolean),
+          $.validatingForm.value || Object.values($.validating.value).some(Boolean),
         isValid: () =>
           $.formError.value === undefined &&
           Object.values($.errors.value).every((e) => e === undefined),
@@ -610,10 +550,7 @@ export function defineFormContainer<
         },
       ): FormIntent | undefined => {
         const fieldCfg = validators?.fields?.[fieldName];
-        const validator =
-          phase === "onChange"
-            ? fieldCfg?.onChangeAsync
-            : fieldCfg?.onBlurAsync;
+        const validator = phase === "onChange" ? fieldCfg?.onChangeAsync : fieldCfg?.onBlurAsync;
         if (!validator) return undefined;
 
         const debounceMs =
@@ -657,13 +594,7 @@ export function defineFormContainer<
               if (isStale()) return;
               // Preserve any active synchronous error if async passes
               const finalErr =
-                asyncErr ??
-                getSyncFieldError(
-                  validators,
-                  phase,
-                  fieldName,
-                  ctx.get("values"),
-                );
+                asyncErr ?? getSyncFieldError(validators, phase, fieldName, ctx.get("values"));
               base.setFieldError({ name: fieldName, error: finalErr });
             } catch (err) {
               if (isStale() || isAbortError(err)) return;
@@ -686,9 +617,7 @@ export function defineFormContainer<
         },
       ): FormIntent | undefined => {
         const validator =
-          phase === "onChange"
-            ? validators?.onChangeAsync
-            : validators?.onBlurAsync;
+          phase === "onChange" ? validators?.onChangeAsync : validators?.onBlurAsync;
         if (!validator) return undefined;
 
         const debounceMs =
@@ -719,17 +648,11 @@ export function defineFormContainer<
           onCancel: clearIfCurrent,
           run: async (signal) => {
             const isStale = () =>
-              signal.aborted ||
-              gen !== generation ||
-              valuesVersion !== snapValuesVer;
+              signal.aborted || gen !== generation || valuesVersion !== snapValuesVer;
             if (isStale()) return;
 
             try {
-              const res = await runAsyncFormValidator(
-                validator,
-                ctx.get("values"),
-                signal,
-              );
+              const res = await runAsyncFormValidator(validator, ctx.get("values"), signal);
               if (isStale()) return;
 
               // Replace only this form-level async validator's own error
@@ -738,12 +661,7 @@ export function defineFormContainer<
               const nextErrors: FieldErrors<T> = { ...ctx.get("errors") };
               for (const k of prevOwned) {
                 if (!Object.hasOwn(res.fieldErrors, k)) {
-                  const syncErr = getSyncFieldError(
-                    validators,
-                    phase,
-                    k,
-                    ctx.get("values"),
-                  );
+                  const syncErr = getSyncFieldError(validators, phase, k, ctx.get("values"));
                   if (syncErr !== undefined) {
                     nextErrors[k] = syncErr;
                   } else {
@@ -752,9 +670,7 @@ export function defineFormContainer<
                 }
               }
               const nextOwned = new Set<FieldKey<T>>();
-              for (const k of Object.keys(res.fieldErrors) as Array<
-                FieldKey<T>
-              >) {
+              for (const k of Object.keys(res.fieldErrors) as Array<FieldKey<T>>) {
                 const msg = res.fieldErrors[k];
                 if (msg !== undefined) {
                   nextErrors[k] = msg;
@@ -861,11 +777,7 @@ export function defineFormContainer<
             try {
               const values = ctx.get("values");
               if (validators?.onSubmitAsync) {
-                const res = await runAsyncFormValidator(
-                  validators.onSubmitAsync,
-                  values,
-                  signal,
-                );
+                const res = await runAsyncFormValidator(validators.onSubmitAsync, values, signal);
                 if (signal.aborted || gen !== generation) return;
                 if (hasAnyErrors(res.fieldErrors, res.formError)) {
                   base.setErrors({
@@ -890,19 +802,16 @@ export function defineFormContainer<
       ];
 
       const extraReactions = config.effects ? config.effects(fx) : [];
-      return [...baseReactions, ...extraReactions] as ReadonlyArray<
-        Reaction<S, Actions<R>, I>
-      >;
+      return [...baseReactions, ...extraReactions] as ReadonlyArray<Reaction<S, Actions<R>, I>>;
     },
   }) as unknown as ContainerDef<S, R, D, I> & { name: string };
 }
 
-export type ExtraInterpreters<I extends { kind: string }, A> = [
-  Exclude<I, FormIntent>,
-] extends [never]
+export type ExtraInterpreters<I extends { kind: string }, A> = [Exclude<I, FormIntent>] extends [
+  never,
+]
   ? Partial<Interpreters<FormIntent, A>>
-  : Interpreters<Exclude<I, FormIntent>, A> &
-      Partial<Interpreters<FormIntent, A>>;
+  : Interpreters<Exclude<I, FormIntent>, A> & Partial<Interpreters<FormIntent, A>>;
 
 export interface CreateFormStoreOptions<S, R, I extends { kind: string }> {
   interpreters?: ExtraInterpreters<I, Actions<R>>;
@@ -919,10 +828,7 @@ export function createFormStore<
   R extends Record<string, ActionSpec<S, unknown>>,
   D extends Record<string, () => unknown>,
   I extends { kind: string },
->(
-  def: ContainerDef<S, R, D, I>,
-  opts?: CreateFormStoreOptions<S, R, I>,
-): Store<S, R, D> {
+>(def: ContainerDef<S, R, D, I>, opts?: CreateFormStoreOptions<S, R, I>): Store<S, R, D> {
   const mergedInterpreters = {
     ...createFormInterpreters<Actions<R>>(),
     ...(opts?.interpreters ?? {}),

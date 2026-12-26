@@ -40,20 +40,14 @@ export function createTestStore<
   },
 ): TestStore<S, R, D, I> {
   const intents: I[] = [];
-  const real = (opts?.interpreters ?? {}) as Record<
-    string,
-    Interpreter<I, Actions<R>> | undefined
-  >;
+  const real = (opts?.interpreters ?? {}) as Record<string, Interpreter<I, Actions<R>> | undefined>;
   // The container looks interpreters up by kind, so a Proxy answers for any kind.
-  const interpreters = new Proxy(
-    {} as Record<string, Interpreter<I, Actions<R>>>,
-    {
-      get: (_t, kind) => (intent: I, ctx: InterpCtx<Actions<R>>) => {
-        intents.push(intent);
-        return real[kind as string]?.(intent, ctx);
-      },
+  const interpreters = new Proxy({} as Record<string, Interpreter<I, Actions<R>>>, {
+    get: (_t, kind) => (intent: I, ctx: InterpCtx<Actions<R>>) => {
+      intents.push(intent);
+      return real[kind as string]?.(intent, ctx);
     },
-  );
+  });
   const store = createContainer(def, {
     init: opts?.init,
     interpreters: interpreters as unknown as Interpreters<I, Actions<R>>,

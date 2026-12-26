@@ -17,9 +17,7 @@ usage that TypeScript can't see.
 ```jsonc
 // biome.json
 {
-  "plugins": [
-    "./node_modules/@re-reduced/biome-plugin/rules/no-unstable-selector.grit"
-  ]
+  "plugins": ["./node_modules/@re-reduced/biome-plugin/rules/no-unstable-selector.grit"]
 }
 ```
 
