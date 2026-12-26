@@ -6,7 +6,8 @@
  *   bun run release --dry-run         # packs and runs `npm publish --dry-run`
  *   bun run release --otp=123456      # local: npm 2FA code
  *
- * It stops at the first failure. A rerun skips what is on npm already.
+ * When npm refuses a package, it skips the packages that need that one, publishes
+ * the rest, and fails at the end. A rerun skips what is on npm already.
  * CI signs in with OIDC (npm trusted publishing) and adds provenance. A local
  * run uses `npm login`, has no provenance, and is the only way to publish the
  * first version of a new package: npm has no trusted publisher for a package
@@ -16,7 +17,7 @@ import { appendFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
-import { type Package, pack, publishablePackages, ROOT } from "./workspace";
+import { consumerRanges, type Package, pack, publishablePackages, ROOT } from "./workspace";
 
 $.cwd(ROOT);
 
@@ -81,47 +82,72 @@ const publish = (pkg: Package, tarball: string): boolean => {
   return npm.exitCode === 0;
 };
 
-/** CI reports each tag to changesets/action. A local run pushes the tags itself. */
-const tag = async (published: readonly Package[]): Promise<void> => {
+/**
+ * Publishes in order, so dependencies must come first. A refusal blocks only the
+ * packages that need the refused one, directly or through a skipped one.
+ */
+export const publishAll = async (
+  pending: readonly Package[],
+  publishOne: (pkg: Package) => Promise<boolean>,
+): Promise<Readonly<Record<"published" | "refused" | "skipped", Package[]>>> => {
+  const published: Package[] = [];
+  const refused: Package[] = [];
+  const skipped: Package[] = [];
+  for (const pkg of pending) {
+    const missing = new Set([...refused, ...skipped].map(({ manifest }) => manifest.name));
+    const blocked = Object.keys(consumerRanges(pkg.manifest)).some((name) => missing.has(name));
+    const outcome = blocked ? skipped : (await publishOne(pkg)) ? published : refused;
+    outcome.push(pkg);
+  }
+  return { published, refused, skipped };
+};
+
+/**
+ * Runs right after each publish: a rerun skips the version, so it cannot add the tag.
+ * In CI, changesets/action reads the event, and then makes the tag and the GitHub
+ * release even when this script exits with an error.
+ */
+const tag = async (pkg: Package): Promise<void> => {
   const output = process.env.CHANGESETS_OUTPUT;
-  if (output) return appendFileSync(output, published.map(tagEvent).join(""));
-  if (!published.length) return;
-  const tags = published.map(id);
-  for (const name of tags) await $`git tag ${name}`;
-  await $`git push origin ${tags}`;
+  if (output) appendFileSync(output, tagEvent(pkg));
+  else await $`git tag ${id(pkg)}`;
 };
 
 const main = async (): Promise<void> => {
   const problem = ci || dryRun ? null : await localProblem();
   if (problem) fail(problem);
 
+  // changesets/action warns when the file that it reads does not exist.
+  if (process.env.CHANGESETS_OUTPUT) appendFileSync(process.env.CHANGESETS_OUTPUT, "");
+
   const pending = await pendingPackages();
-  if (!pending.length) {
-    // changesets/action warns when the file that it reads does not exist.
-    if (!dryRun) await tag([]);
-    return console.log("release: every version is on npm already");
-  }
+  if (!pending.length) return console.log("release: every version is on npm already");
 
   await $`bun run build`;
   await $`bun run check:packaging`;
 
   const destination = mkdtempSync(join(tmpdir(), "release-"));
-  const published: Package[] = [];
   try {
     // Pack everything first, so that a pack error publishes nothing.
-    const tarballs: string[] = [];
-    for (const pkg of pending) tarballs.push(await pack(pkg, destination));
-    for (const [index, pkg] of pending.entries()) {
-      if (!publish(pkg, tarballs[index] ?? "")) break;
-      published.push(pkg);
-    }
+    const tarballs = new Map<Package, string>();
+    for (const pkg of pending) tarballs.set(pkg, await pack(pkg, destination));
+    const { published, refused, skipped } = await publishAll(pending, async (pkg) => {
+      if (!publish(pkg, tarballs.get(pkg) ?? "")) return false;
+      if (!dryRun) await tag(pkg);
+      return true;
+    });
+    // One push for all tags, because the pre-push hook runs the full gate each time.
+    const tags = dryRun || process.env.CHANGESETS_OUTPUT ? [] : published.map(id);
+    const pushed = !tags.length || (await $`git push origin ${tags}`.nothrow()).exitCode === 0;
+    if (!pushed) console.error(`release: git push failed. Push these tags: ${tags.join(" ")}`);
+    for (const pkg of refused) console.error(`release: npm refused ${id(pkg)}`);
+    for (const pkg of skipped)
+      console.error(`release: skipped ${id(pkg)}, because it needs a refused package`);
+    if (refused.length) console.error("release: correct the cause, then run this again");
+    if (refused.length || !pushed) process.exitCode = 1;
   } finally {
     rmSync(destination, { recursive: true, force: true });
   }
-
-  if (!dryRun) await tag(published);
-  const failed = pending[published.length];
-  if (failed) fail(`npm refused ${id(failed)}. Correct the cause, then run this again`);
 };
 
 if (import.meta.main) await main();
