@@ -110,8 +110,9 @@ export const publishAll = async (
 const tag = async (pkg: Package): Promise<void> => {
   const output = process.env.CHANGESETS_OUTPUT;
   if (output) appendFileSync(output, tagEvent(pkg));
-  // A tag that exists already must not stop the run. The push reports a missing one.
-  else await $`git tag ${id(pkg)}`.nothrow();
+  // The version was not on npm before, so a tag that exists already is stale: move it.
+  // A failure must not stop the run. The push reports a missing tag.
+  else await $`git tag --force ${id(pkg)}`.nothrow();
 };
 
 const main = async (): Promise<void> => {
