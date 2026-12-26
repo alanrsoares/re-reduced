@@ -21,7 +21,7 @@ re-reduced is a typed, signal-backed state and effect container for component-sc
 
 - `bun run check`: the only gate. CI and the pre-push hook run it. It covers build, lint, typecheck, tests and packaging.
 - `bun run lint:fix`, `bun run typecheck`, `bun run test`, `bun run build`: one part at a time.
-- `bun run check:packaging`: needs a build. It packs each package as a release does, then loads every entry point in Node.
+- `bun run check:packaging`: needs a build. It packs each package as a release does, installs it with only what it declares, then loads every entry point in Node.
 - `bun run docs`: the docs site, in dev mode.
 - `bun test packages/core/test/container.spec.ts`: one test file, from the root.
 - `bun run --filter @re-reduced/bench bench:all`: the benchmarks, for a change on a hot path.

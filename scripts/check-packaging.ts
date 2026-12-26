@@ -4,10 +4,10 @@
  *
  * It packs each package as a release does, then checks the tarball, not the
  * source tree: publint, attw, stale files, exports and build entries that do
- * not match. Last, it installs all tarballs together outside the repo and loads
+ * not match. Last, it installs each tarball on its own outside the repo and loads
  * each JS entry point in Node, as ESM and as CJS.
  */
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
@@ -20,6 +20,9 @@ import {
   publishablePackages,
   ROOT,
 } from "./workspace";
+
+/** More of them at the same time is not faster. A GitHub runner has 4 cores. */
+const PARALLEL_INSTALLS = 4;
 
 type Packed = Package & { readonly tarball: string; readonly files: readonly string[] };
 
@@ -146,26 +149,33 @@ const loader = (load: "import" | "require") => `(async () => {
   process.exit();
 })();`;
 
-/** Installs all tarballs together, with their peers, and loads each entry point in Node. */
-const checkConsumer = async (packed: readonly Packed[], cwd: string): Promise<string[]> => {
-  const tarballs = Object.fromEntries(packed.map((p) => [p.manifest.name, `file:${p.tarball}`]));
-  // Package managers install required peers, but not optional ones.
-  const optionalPeers = packed.flatMap(({ manifest }) =>
-    Object.entries(manifest.peerDependencies ?? {}).filter(
-      ([name]) => manifest.peerDependenciesMeta?.[name]?.optional,
-    ),
-  );
-  mkdirSync(cwd);
+/** Package managers install required peers, but not optional ones. */
+const optionalPeers = ({ peerDependencies, peerDependenciesMeta }: Manifest) =>
+  Object.entries(peerDependencies ?? {}).filter(([name]) => peerDependenciesMeta?.[name]?.optional);
+
+/** Installs one package and loads its entry points in Node. */
+const checkConsumer = async (
+  manifest: Manifest,
+  withOptional: boolean,
+  tarballs: Readonly<Record<string, string>>,
+  cwd: string,
+): Promise<string[]> => {
+  const { name } = manifest;
+  const label = withOptional ? name : `${name} without its optional peers`;
+  const peers = withOptional ? Object.fromEntries(optionalPeers(manifest)) : {};
   await Bun.write(
     join(cwd, "package.json"),
     JSON.stringify({
       private: true,
-      dependencies: { ...Object.fromEntries(optionalPeers), ...tarballs },
+      dependencies: { ...peers, [name]: tarballs[name] },
+      // An override installs nothing by itself: a package has to ask for it.
       overrides: tarballs,
     }),
   );
+  // Without hoisting, a package cannot load what only its dependencies declare.
+  await Bun.write(join(cwd, "bunfig.toml"), '[install]\nlinker = "isolated"\nhoist = false\n');
   const install = await $`bun install`.cwd(cwd).nothrow().quiet();
-  if (install.exitCode !== 0) return [`install of all tarballs failed:\n${install.stderr}`];
+  if (install.exitCode !== 0) return [`${label}: install failed:\n${install.stderr}`];
 
   const runs = [
     { system: "import", file: "load.mjs" },
@@ -173,12 +183,39 @@ const checkConsumer = async (packed: readonly Packed[], cwd: string): Promise<st
   ] as const;
   const failures = await Promise.all(
     runs.map(async ({ system, file }) => {
+      // An optional peer can serve a subpath, but the main entry must load without it.
+      const ids = nodeEntries(manifest, system).filter((id) => withOptional || id === name);
+      if (!ids.length) return [];
       await Bun.write(join(cwd, file), loader(system));
-      const ids = packed.flatMap(({ manifest }) => nodeEntries(manifest, system));
       const run = await $`node ${file} ${ids}`.cwd(cwd).nothrow().quiet();
-      return run.exitCode === 0 ? [] : [`${system} in Node failed:\n${run.stdout}${run.stderr}`];
+      if (run.exitCode === 0) return [];
+      return [`${label}: ${system} in Node failed:\n${run.stdout}${run.stderr}`];
     }),
   );
+  return failures.flat();
+};
+
+/** Each package gets its own install, so none can bring in what another forgot to declare. */
+export const checkConsumers = async (
+  packed: readonly Pick<Packed, "manifest" | "tarball">[],
+  destination: string,
+): Promise<string[]> => {
+  const tarballs = Object.fromEntries(packed.map((p) => [p.manifest.name, `file:${p.tarball}`]));
+  const consumers = packed.flatMap(({ manifest }) =>
+    (optionalPeers(manifest).length ? [true, false] : [true]).map((withOptional) => ({
+      manifest,
+      withOptional,
+    })),
+  );
+  const failures: string[][] = [];
+  const queue = consumers.entries();
+  const work = async () => {
+    for (const [index, { manifest, withOptional }] of queue) {
+      const cwd = join(destination, `consumer-${index}`);
+      failures[index] = await checkConsumer(manifest, withOptional, tarballs, cwd);
+    }
+  };
+  await Promise.all(Array.from({ length: PARALLEL_INSTALLS }, work));
   return failures.flat();
 };
 
@@ -196,9 +233,9 @@ const main = async (): Promise<number> => {
       console.log(`${problems.length ? "✖" : "✓"} ${pkg.manifest.name}: ${note}`);
       for (const problem of problems) console.error(problem.replace(/^/gm, "    "));
     }
-    const failures = await checkConsumer(packed, join(temporary, "consumer"));
+    const failures = await checkConsumers(packed, temporary);
     for (const failure of failures) console.error(`✖ ${failure}`);
-    if (!failures.length) console.log("✓ all tarballs install together and load in Node");
+    if (!failures.length) console.log("✓ each tarball installs on its own and loads in Node");
     return failures.length + results.flatMap(({ problems }) => problems).length;
   } finally {
     rmSync(temporary, { recursive: true, force: true });
