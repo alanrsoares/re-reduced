@@ -50,7 +50,7 @@
     "@types/bun": "^1.5.0",
     "lefthook": "^2.3.3",
     "publint": "^0.3.25",
-    "tsdown": "^0.23.10",
+    "tsdown": "^0.23.11",
     "typescript": "catalog:"
   }
 }
