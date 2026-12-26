@@ -1,0 +1,5 @@
+# Commits that only change formatting. Use this list once per clone:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style(repo): reformat with the shared config
+a3a0fd95994102bec305a1e9d0746c6db8eca817
