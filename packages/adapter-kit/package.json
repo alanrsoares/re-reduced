@@ -49,7 +49,7 @@
     "typescript": ">=6"
   },
   "dependencies": {
-    "@re-reduced/core": "^0.4.0"
+    "@re-reduced/core": "workspace:^"
   },
   "devDependencies": {
     "ts-expect": "catalog:"

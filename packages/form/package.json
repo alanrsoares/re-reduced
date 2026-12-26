@@ -114,12 +114,12 @@
     }
   },
   "dependencies": {
-    "@re-reduced/core": "^0.4.1"
+    "@re-reduced/core": "workspace:^"
   },
   "devDependencies": {
     "@onrails/result": "^0.5.4",
-    "@re-reduced/preact": "workspace:*",
-    "@re-reduced/react": "workspace:*",
+    "@re-reduced/preact": "workspace:^",
+    "@re-reduced/react": "workspace:^",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/preact": "^3.2.6",
     "@testing-library/react": "^16.3.3",

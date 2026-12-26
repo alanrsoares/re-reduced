@@ -21,10 +21,10 @@
       "name": "@re-reduced/docs",
       "version": "0.0.0",
       "dependencies": {
-        "@re-reduced/adapter-kit": "workspace:*",
-        "@re-reduced/core": "workspace:*",
-        "@re-reduced/demos": "workspace:*",
-        "@re-reduced/react": "workspace:*",
+        "@re-reduced/adapter-kit": "workspace:^",
+        "@re-reduced/core": "workspace:^",
+        "@re-reduced/demos": "workspace:^",
+        "@re-reduced/react": "workspace:^",
         "fumadocs-core": "^16.20.6",
         "fumadocs-mdx": "^16.1.3",
         "fumadocs-twoslash": "^4.0.6",
@@ -53,8 +53,8 @@
       "name": "@re-reduced/bench",
       "version": "0.0.6",
       "dependencies": {
-        "@re-reduced/core": "workspace:*",
-        "@re-reduced/react": "workspace:*",
+        "@re-reduced/core": "workspace:^",
+        "@re-reduced/react": "workspace:^",
         "mitata": "^1.0.34",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -70,9 +70,9 @@
       "name": "@re-reduced/example-preact-todo",
       "version": "0.0.0",
       "dependencies": {
-        "@re-reduced/adapter-kit": "workspace:*",
-        "@re-reduced/demos": "workspace:*",
-        "@re-reduced/preact": "workspace:*",
+        "@re-reduced/adapter-kit": "workspace:^",
+        "@re-reduced/demos": "workspace:^",
+        "@re-reduced/preact": "workspace:^",
         "preact": "^11.3.0",
       },
       "devDependencies": {
@@ -85,7 +85,7 @@
       "name": "@re-reduced/example-react-todo",
       "version": "0.0.0",
       "dependencies": {
-        "@re-reduced/demos": "workspace:*",
+        "@re-reduced/demos": "workspace:^",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
       },
@@ -101,7 +101,7 @@
       "name": "@re-reduced/example-render-inspector",
       "version": "0.0.0",
       "dependencies": {
-        "@re-reduced/demos": "workspace:*",
+        "@re-reduced/demos": "workspace:^",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
       },
@@ -117,7 +117,7 @@
       "name": "@re-reduced/adapter-kit",
       "version": "0.2.4",
       "dependencies": {
-        "@re-reduced/core": "^0.4.0",
+        "@re-reduced/core": "workspace:^",
       },
       "devDependencies": {
         "ts-expect": "catalog:",
@@ -140,7 +140,7 @@
       "name": "@re-reduced/core",
       "version": "0.4.1",
       "dependencies": {
-        "@re-reduced/signals": "^0.2.0",
+        "@re-reduced/signals": "workspace:^",
       },
       "devDependencies": {
         "ts-expect": "catalog:",
@@ -153,9 +153,9 @@
       "name": "@re-reduced/demos",
       "version": "0.0.0",
       "dependencies": {
-        "@re-reduced/adapter-kit": "workspace:*",
-        "@re-reduced/core": "workspace:*",
-        "@re-reduced/react": "workspace:*",
+        "@re-reduced/adapter-kit": "workspace:^",
+        "@re-reduced/core": "workspace:^",
+        "@re-reduced/react": "workspace:^",
       },
       "devDependencies": {
         "@types/react": "^19.3.4",
@@ -172,12 +172,12 @@
       "name": "@re-reduced/form",
       "version": "0.1.1",
       "dependencies": {
-        "@re-reduced/core": "^0.4.1",
+        "@re-reduced/core": "workspace:^",
       },
       "devDependencies": {
         "@onrails/result": "^0.5.4",
-        "@re-reduced/preact": "workspace:*",
-        "@re-reduced/react": "workspace:*",
+        "@re-reduced/preact": "workspace:^",
+        "@re-reduced/react": "workspace:^",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/preact": "^3.2.6",
         "@testing-library/react": "^16.3.3",
@@ -208,7 +208,7 @@
       "name": "@re-reduced/preact",
       "version": "0.2.5",
       "dependencies": {
-        "@re-reduced/core": "^0.4.1",
+        "@re-reduced/core": "workspace:^",
       },
       "devDependencies": {
         "@testing-library/preact": "^3.2.6",
@@ -224,7 +224,7 @@
       "name": "@re-reduced/react",
       "version": "0.4.2",
       "dependencies": {
-        "@re-reduced/core": "^0.4.1",
+        "@re-reduced/core": "workspace:^",
       },
       "devDependencies": {
         "@happy-dom/global-registrator": "^21.0.4",

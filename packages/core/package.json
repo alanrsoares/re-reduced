@@ -50,7 +50,7 @@
     "typescript": ">=6"
   },
   "dependencies": {
-    "@re-reduced/signals": "^0.2.0"
+    "@re-reduced/signals": "workspace:^"
   },
   "devDependencies": {
     "ts-expect": "catalog:"

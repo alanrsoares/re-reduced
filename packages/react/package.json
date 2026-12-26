@@ -51,7 +51,7 @@
     "typescript": ">=6"
   },
   "dependencies": {
-    "@re-reduced/core": "^0.4.1"
+    "@re-reduced/core": "workspace:^"
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
