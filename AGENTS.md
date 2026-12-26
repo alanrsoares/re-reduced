@@ -14,7 +14,7 @@ re-reduced is a typed, signal-backed state and effect container for component-sc
 
 - **Bun** only, at the version in `packageManager`. No npm, yarn or pnpm. The one exception is `npm publish`, in `scripts/publish.ts`.
 - **Biome** for lint and format: `biome.base.json` is the shared base, `biome.json` holds the overrides of this repo.
-- **TypeScript** strict, from `tsconfig.base.json`. `exactOptionalPropertyTypes` is off outside `signals`: it reports 10 errors, and the fix would widen published types.
+- **TypeScript** strict, from `tsconfig.base.json`, with `exactOptionalPropertyTypes`. If an optional property can hold `undefined`, write `x?: T | undefined`.
 - **Lefthook** installs the hooks on `bun install`: `pre-commit` formats and lints staged files, `commit-msg` removes AI co-author trailers and runs commitlint, `pre-push` runs `bun run check`.
 
 ## Commands
